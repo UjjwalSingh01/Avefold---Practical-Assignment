@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ujjwal Singh</title>
+  <meta name="claude:search" content="A personal profile card for a full-stack engineer, hanging from a lanyard like a conference badge, with a name, role, summary, links and three technical skills. Each skill unfolds the card into a project panel with an interactive flowchart that can be stepped through or played. A sun-and-moon switch flips the page between light and dark themes. Also: portfolio card, ID badge, developer profile.">
+  <meta name="description" content="Ujjwal Singh, full-stack engineer: event-driven backends and AI pipelines, with interactive workflows of three projects.">
+  <script>
+    // Theme before first paint, so the page never flashes the wrong colours.
+    (() => {
+      let saved = null;
+      try { saved = localStorage.getItem('profile-theme'); } catch (_) { document.documentElement.dataset.themeStorageBlocked = 'true'; }
+      const root = document.documentElement;
+      const hadTheme = root.hasAttribute('data-theme');
+      const theme = saved === 'light' || saved === 'dark' ? saved
+        : hadTheme ? root.dataset.theme
+        : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      root.dataset.themeSource = saved === 'light' || saved === 'dark' ? 'saved' : hadTheme ? 'attribute' : 'system';
+      root.dataset.theme = theme;
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f3f2ee; --bg2: #e9e6de; --ink: #16161a; --muted: #5c5a63;
+      --card: #ffffff; --card2: #f6f5f1; --line: rgb(22 22 26 / 11%); --line2: rgb(22 22 26 / 26%);
+      --accent: #ff4d1f; --on-accent: #ffffff; --support: #2448ff; --on-support: #ffffff;
+      --tint: rgb(255 77 31 / 12%); --halo: rgb(255 77 31 / 22%);
+      --good: #146c43; --good-bg: rgb(29 138 86 / 14%); --needs: #855600; --needs-bg: rgb(210 143 14 / 16%); --poor: #a32929; --poor-bg: rgb(204 54 54 / 14%);
+      --shadow: 0 1px 2px rgb(30 20 10 / 8%), 0 14px 28px -10px rgb(30 20 10 / 22%), 0 48px 90px -30px rgb(30 20 10 / 34%);
+      --display: "Syne", "Arial Black", system-ui, sans-serif;
+      --body: "Inter", "Segoe UI", system-ui, sans-serif;
+      --ease: cubic-bezier(.2, .75, .2, 1);
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0e0f13; --bg2: #16171d; --ink: #f2f0ea; --muted: #a3a1aa;
+      --card: #18191f; --card2: #202129; --line: rgb(255 255 255 / 9%); --line2: rgb(255 255 255 / 24%);
+      --accent: #ff6a3d; --on-accent: #16161a; --support: #8b99ff; --on-support: #0e0f13;
+      --tint: rgb(255 106 61 / 14%); --halo: rgb(139 153 255 / 16%);
+      --good: #8de0b2; --good-bg: rgb(71 180 122 / 18%); --needs: #ffd06a; --needs-bg: rgb(210 143 14 / 18%); --poor: #ff9b9b; --poor-bg: rgb(204 54 54 / 18%);
+      --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 14px 28px -10px rgb(0 0 0 / 55%), 0 48px 90px -30px rgb(0 0 0 / 70%);
+    }
+    * { box-sizing: border-box; min-width: 0; }
+    /* scroll-padding keeps anchored sections clear of the sticky header. */
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+    /* Fixes marquee and glow overflow creating a sideways page scrollbar. */
+    body {
+      margin: 0; min-height: 100svh; overflow-x: clip;
+      background: var(--bg); color: var(--ink);
+      font: 16px/1.6 var(--body);
+      -webkit-font-smoothing: antialiased;
+      /* Fixes iOS Safari text inflation that can break the card's measured layout. */
+      -webkit-text-size-adjust: 100%;
+      transition: background-color .4s var(--ease), color .4s var(--ease);
+    }
+    a { color: inherit; }
+    button { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid var(--support); outline-offset: 3px; }
+    .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    /* ---------- backdrop: dot grid, a sun (or moon) and the drifting name ---------- */
+    .backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+      background-image: radial-gradient(var(--line2) 1px, transparent 1.4px); background-size: 26px 26px; }
+    .orb { position: absolute; width: min(70vw, 760px); aspect-ratio: 1; right: -12%; top: -18%; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, var(--halo), transparent 62%); }
+    .marquee { position: absolute; left: 0; bottom: 4vh; display: flex; width: max-content; white-space: nowrap;
+      font: 800 clamp(90px, 16vw, 230px)/1 var(--display); letter-spacing: -.04em;
+      color: transparent; -webkit-text-stroke: 1.5px var(--line2); animation: drift 60s linear infinite; }
+    .marquee span { padding-right: .5em; }
+    @keyframes drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* ---------- header: brand, section nav, theme switch ---------- */
+    /* Transparent over the hero, frosted once the page scrolls, so content never shows through the bar. */
+    .top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px; padding: 12px max(4vw, 16px);
+      border-bottom: 1px solid transparent; transition: background-color .3s, border-color .3s; }
+    .top.scrolled { background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+      border-bottom-color: var(--line); }
+    .top::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent);
+      transform: scaleX(var(--progress, 0)); transform-origin: left center; }
+    /* Fixes the header home link being smaller than the 44px touch target minimum. */
+    .mark { flex: 1 1 0; display: inline-flex; align-items: center; gap: .65rem; min-height: 44px; text-decoration: none; }
+    .mark i { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--ink); color: var(--bg);
+      font: 800 13px var(--display); font-style: normal; letter-spacing: -.02em; transition: transform .3s var(--ease); }
+    .mark-text { display: grid; line-height: 1.15; }
+    .mark-text b { font: 700 15px var(--display); letter-spacing: -.01em; }
+    .mark-text small { font: 500 12.5px var(--body); color: var(--muted); }
+    .nav-wrap { position: relative; }
+    .nav { display: flex; align-items: center; gap: 2px; padding: 4px; border: 1px solid var(--line); border-radius: 999px;
+      background: color-mix(in srgb, var(--card) 80%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 6px 18px -12px rgb(0 0 0 / 35%); }
+    .nav a, .nav button { display: inline-flex; align-items: center; gap: .4rem; min-height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent;
+      color: var(--muted); font: 600 14px var(--body); text-decoration: none; cursor: pointer; transition: background-color .25s, color .25s; }
+    .nav [aria-current="true"] { background: var(--ink); color: var(--bg); }
+    .nav .count { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--tint); color: var(--accent); font: 700 12px var(--body); }
+    .nav [aria-current="true"] .count { background: var(--accent); color: var(--on-accent); }
+    .nav .chev { width: 14px; height: 14px; transition: transform .25s var(--ease); }
+    .nav [aria-expanded="true"] .chev { transform: rotate(180deg); }
+    .top-end { flex: 1 1 0; display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+    .menu-btn { display: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 14px; cursor: pointer;
+      background: color-mix(in srgb, var(--card) 80%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+    .menu-btn svg { width: 20px; height: 20px; }
+    .menu-btn .i-close, .menu-btn[aria-expanded="true"] .i-open { display: none; }
+    .menu-btn[aria-expanded="true"] .i-close { display: block; }
+    @media (hover: hover) and (pointer: fine) {
+      .mark:hover i { transform: rotate(-8deg); }
+      .nav a:not([aria-current="true"]):hover, .nav button:not([aria-current="true"]):hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
+      .menu-pages a:hover, .menu-item:hover { background: var(--card2); }
+    }
+    /* One menu serves both: the Projects dropdown on desktop and the full menu on phones. */
+    .menu { position: absolute; z-index: 25; top: calc(100% + 10px); left: 50%; width: 340px; padding: 8px; transform: translateX(-50%);
+      border: 1px solid var(--line); border-radius: 20px; background: var(--card); box-shadow: var(--shadow); }
+    .menu[hidden] { display: none; }
+    .menu.compact .menu-pages { display: none; }
+    .menu-pages { display: grid; gap: 2px; margin-bottom: 6px; padding-bottom: 8px; border-bottom: 2px dashed var(--line); }
+    .menu-pages a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 12px; font: 600 15px var(--body); text-decoration: none; }
+    .menu-label { margin: 6px 12px; font: 600 12.5px var(--body); color: var(--muted); }
+    .menu-projects { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+    .menu-item { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 8px 10px;
+      border: 0; border-radius: 14px; background: transparent; text-align: left; cursor: pointer; transition: background-color .2s; }
+    .menu-item .ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--tint); color: var(--accent); }
+    .menu-item .ic svg { width: 20px; height: 20px; }
+    .menu-item strong { display: block; font: 700 15.5px/1.2 var(--display); letter-spacing: -.01em; }
+    .menu-item small { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
+    .menu-item[aria-current="true"] { background: var(--tint); }
+    .theme { display: inline-flex; align-items: center; gap: .65rem; min-height: 44px; padding: 5px 6px 5px 14px; border: 1px solid var(--line);
+      border-radius: 999px; background: color-mix(in srgb, var(--card) 80%, transparent); backdrop-filter: blur(8px); cursor: pointer;
+      font: 600 14px var(--body); box-shadow: 0 6px 18px -10px rgb(0 0 0 / 35%); }
+    .theme-label { display: inline; }
+    .track { position: relative; width: 64px; height: 34px; border-radius: 999px; overflow: hidden;
+      background: linear-gradient(180deg, #7cc8ff, #ffd59a); transition: background .5s var(--ease); }
+    [data-theme="dark"] .track { background: linear-gradient(180deg, #0b1030, #2a2f63); }
+    .stars i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: 0; transition: opacity .4s, transform .5s var(--ease); transform: translateY(6px); }
+    .stars i:nth-child(1) { left: 12px; top: 8px; } .stars i:nth-child(2) { left: 22px; top: 18px; } .stars i:nth-child(3) { left: 9px; top: 23px; width: 1.5px; height: 1.5px; }
+    [data-theme="dark"] .stars i { opacity: .9; transform: none; }
+    .cloud { position: absolute; left: 8px; bottom: 5px; width: 22px; height: 8px; border-radius: 8px; background: #fff; opacity: .9; transition: transform .5s var(--ease), opacity .4s; }
+    .cloud::before { content: ""; position: absolute; left: 5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: #fff; }
+    [data-theme="dark"] .cloud { transform: translateY(14px); opacity: 0; }
+    .knob { position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; border-radius: 50%; transform: translateX(30px);
+      background: radial-gradient(circle at 35% 35%, #fff6c9, #ffc93c 60%, #ff9d2e);
+      box-shadow: 0 0 0 4px rgb(255 220 120 / 35%), 0 2px 6px rgb(0 0 0 / 25%); transition: transform .5s var(--ease), background .5s var(--ease), box-shadow .5s var(--ease); }
+    .knob::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #2a2f63; transform: translate(14px, -10px) scale(.2); opacity: 0;
+      transition: transform .5s var(--ease), opacity .5s var(--ease); }
+    [data-theme="dark"] .knob { transform: translateX(0); background: radial-gradient(circle at 40% 40%, #ffffff, #d9dcf2 70%); box-shadow: 0 0 0 4px rgb(200 210 255 / 18%), 0 2px 6px rgb(0 0 0 / 40%); }
+    [data-theme="dark"] .knob::after { transform: translate(7px, -5px) scale(.82); opacity: 1; }
+
+    /* ---------- stage: card, and the project panel it unfolds into ---------- */
+    /* Fixes narrow and zoomed layouts by keeping a reliable 16px minimum page gutter. */
+    main { width: min(1240px, calc(100% - max(8vw, 32px))); margin: 0 auto; padding-bottom: 72px; }
+    .stage { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 32px; align-items: start; }
+    .hang { position: relative; width: min(100%, 410px); padding-top: 96px; }
+    .swing { transform-origin: 50% -96px; }
+    .strap { position: absolute; left: 50%; top: 0; width: 26px; height: 112px; transform: translateX(-50%); overflow: visible; }
+    .strap .band { fill: var(--accent); }
+    .strap .stitch { stroke: color-mix(in srgb, var(--on-accent) 55%, transparent); stroke-dasharray: 3 4; }
+    .strap .clip { fill: #c8c8cf; stroke: #8d8d96; }
+    [data-theme="dark"] .strap .clip { fill: #6c6d78; stroke: #9b9ca8; }
+
+    .card { position: relative; isolation: isolate; border-radius: 30px; background: var(--card); border: 1px solid var(--line);
+      box-shadow: var(--shadow); transform-style: preserve-3d; transition: transform .25s ease-out, background-color .4s var(--ease); }
+    .card::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none;
+      background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 0%), rgb(255 255 255 / 22%), transparent 45%); opacity: var(--glare, 0); transition: opacity .3s; }
+    [data-theme="dark"] .card::after { background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 0%), rgb(255 255 255 / 7%), transparent 45%); }
+    .cover { position: relative; height: 128px; border-radius: 29px 29px 0 0; overflow: hidden; background: var(--accent); }
+    .cover svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .cover .slot { position: absolute; left: 50%; top: 16px; width: 58px; height: 12px; transform: translateX(-50%); border-radius: 8px;
+      background: var(--bg); box-shadow: inset 0 2px 3px rgb(0 0 0 / 35%); }
+    .avatar { position: relative; z-index: 2; width: 104px; height: 104px; margin: -56px 0 0 28px; border-radius: 30px; display: grid; place-items: center;
+      background: var(--support); color: var(--on-support); border: 6px solid var(--card); font: 800 38px/1 var(--display); letter-spacing: -.04em;
+      box-shadow: 0 10px 24px -10px rgb(0 0 0 / 45%); transition: border-color .4s var(--ease); }
+    .avatar::after { content: ""; position: absolute; right: -4px; bottom: -4px; width: 22px; height: 22px; border-radius: 50%; background: #23c26b; border: 5px solid var(--card); }
+    .body { padding: 18px 28px 28px; }
+    h1 { margin: 0; font: 800 clamp(40px, 9vw, 52px)/1.02 var(--display); letter-spacing: -.035em; }
+    .role { display: flex; align-items: center; gap: .55rem; margin: .55rem 0 0; font: 600 17px var(--body); color: var(--muted); }
+    .role b { color: var(--ink); font-weight: 700; }
+    .summary { margin: 1rem 0 0; font-size: 16px; line-height: 1.65; color: color-mix(in srgb, var(--ink) 86%, var(--muted)); }
+    .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 1.25rem; }
+    .links a { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; border: 1px solid var(--line); background: var(--card2);
+      transition: transform .2s var(--ease), background-color .2s, color .2s, border-color .2s; }
+    @media (hover: hover) and (pointer: fine) {
+      .links a:hover { transform: translateY(-3px); background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    }
+    .links svg { width: 20px; height: 20px; }
+    .mail { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 6px 6px 6px 14px; border-radius: 14px; background: var(--card2); border: 1px solid var(--line); }
+    .mail span { flex: 1; font: 500 14.5px var(--body); overflow-wrap: anywhere; }
+    .copy { min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--ink); color: var(--bg); font-weight: 600; font-size: 14px; cursor: pointer;
+      transition: transform .15s; }
+    .copy:active { transform: scale(.96); }
+    .perf { position: relative; height: 0; margin: 26px -28px 22px; border-top: 2px dashed var(--line2); }
+    .perf::before, .perf::after { content: ""; position: absolute; top: -12px; width: 22px; height: 22px; border-radius: 50%; background: var(--bg); }
+    .perf::before { left: -12px; } .perf::after { right: -12px; }
+    .label { margin: 0 0 .75rem; font: 600 14px var(--body); color: var(--muted); }
+    .skills { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .skill { display: grid; grid-template-columns: 44px minmax(0, 1fr) 24px; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 10px 14px 10px 10px;
+      border: 1px solid var(--line); border-radius: 18px; background: var(--card2); text-align: left; cursor: pointer;
+      transition: transform .2s var(--ease), background-color .25s, border-color .25s, color .25s; }
+    .skill .ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--tint); color: var(--accent); }
+    .skill .ic svg { width: 22px; height: 22px; }
+    .skill strong { display: block; color: inherit; font: 700 16.5px/1.2 var(--display); letter-spacing: -.01em; }
+    .skill small { display: block; margin-top: 2px; font-size: 13.5px; color: var(--muted); }
+    .skill .go { width: 22px; height: 22px; transition: transform .3s var(--ease); }
+    @media (hover: hover) and (pointer: fine) {
+      .skill:hover { transform: translateX(4px); border-color: var(--line2); }
+      .skill:hover .go { transform: translateX(3px); }
+    }
+    .skill[aria-expanded="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .skill[aria-expanded="true"] small { color: color-mix(in srgb, var(--bg) 70%, transparent); }
+    .skill[aria-expanded="true"] .ic { background: var(--accent); color: var(--on-accent); }
+    .skill[aria-expanded="true"] .go { transform: rotate(90deg); }
+    .hint { margin: 14px 0 0; font-size: 13.5px; color: var(--muted); text-align: center; }
+
+    /* ---------- project panel ---------- */
+    .panel { width: min(100%, 410px); border-radius: 30px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); padding: 28px; }
+    .panel[hidden] { display: none; }
+    .ph { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
+    .chip { display: inline-flex; align-items: center; gap: .45rem; padding: 6px 12px; border-radius: 999px; background: var(--tint); color: var(--accent); font: 600 13.5px var(--body); }
+    .chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .close { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; border: 1px solid var(--line); background: var(--card2); cursor: pointer;
+      transition: transform .25s var(--ease); }
+    @media (hover: hover) and (pointer: fine) {
+      /* Fixes the close icon hover state sticking after touch taps. */
+      .close:hover { transform: rotate(90deg); }
+    }
+    .close svg { width: 18px; height: 18px; }
+    /* Fixes ZenithCatalyst and other unbroken project titles overflowing narrow panels. */
+    .panel h2 { margin: .9rem 0 .4rem; font: 800 clamp(32px, 5vw, 46px)/1.04 var(--display); letter-spacing: -.035em; overflow-wrap: anywhere; }
+    .panel .lead { margin: 0; max-width: 62ch; font-size: 16.5px; color: color-mix(in srgb, var(--ink) 86%, var(--muted)); }
+    /* Fixes the project link falling below the 44px touch target minimum. */
+    .repo { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; margin-top: .8rem; font-weight: 600; font-size: 15px; text-underline-offset: .25em; }
+    .repo svg { width: 16px; height: 16px; }
+    /* inline-flex stops the link's own underline reaching its text, so the text carries it. */
+    .repo { text-decoration: none; }
+    .repo span { text-decoration: underline; text-underline-offset: .25em; }
+    .figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 22px 0 0; }
+    .fig { padding: 14px 14px 12px; border-radius: 18px; background: var(--card2); border: 1px solid var(--line); }
+    .fig b { display: block; font: 800 clamp(24px, 3.4vw, 32px)/1 var(--display); letter-spacing: -.03em; color: var(--accent); }
+    .fig span { display: block; margin-top: 6px; font-size: 13.5px; line-height: 1.35; color: var(--muted); }
+    .used { margin-top: 22px; padding: 16px 18px; border-radius: 18px; border: 1px dashed var(--line2); }
+    .used h3, .how h3 { margin: 0 0 .35rem; font: 700 18px/1.25 var(--display); letter-spacing: -.01em; }
+    .used p { margin: 0; font-size: 15.5px; }
+    .how { margin-top: 26px; }
+    .how-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .5rem 1rem; }
+    .legend { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+    .legend li { display: inline-flex; align-items: center; gap: .35rem; }
+    .legend i { display: inline-block; width: 22px; height: 12px; border: 1.5px solid var(--line2); border-radius: 4px; }
+    .legend .l-pill { border-radius: 999px; }
+    .legend .l-hex { border: 0; background: var(--line2); clip-path: polygon(20% 0, 80% 0, 100% 50%, 80% 100%, 20% 100%, 0 50%); border-radius: 0; }
+    .legend .l-used { background: var(--tint); border-color: var(--accent); }
+    .legend .l-dash { height: 0; border: 0; border-top: 2px dashed var(--line2); border-radius: 0; }
+
+    .chart { margin-top: 14px; padding: 6px; border-radius: 22px; background: var(--card2); border: 1px solid var(--line); overflow-x: auto; }
+    .flow { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2.8rem; row-gap: 1.45rem; min-width: 21rem; max-width: 680px; margin: 0 auto; padding: 18px 1.5rem; }
+    .node { position: relative; z-index: 1; isolation: isolate; min-height: 3rem; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: .45rem .5rem; border: 1.5px solid var(--line2); border-radius: 12px; background: var(--card); color: var(--ink); text-align: center; cursor: pointer;
+      font: 700 14px/1.18 var(--display); letter-spacing: -.01em; overflow-wrap: break-word; hyphens: auto;
+      transition: transform .2s var(--ease), background-color .25s, color .25s, border-color .25s, box-shadow .25s; }
+    @media (hover: hover) and (pointer: fine) {
+      .node:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -10px rgb(0 0 0 / 40%); }
+    }
+    .node small { margin-top: .25rem; padding: 1px 7px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font: 600 12px/1.5 var(--body); }
+    .node.start, .node.finish, .node.end, .node.stop { border-radius: 999px; padding-inline: .8rem; }
+    .node.start, .node.finish { border-width: 2.5px; border-color: var(--ink); }
+    .node.stop { border-style: dashed; }
+    .node.used { background: var(--tint); border-color: var(--accent); }
+    .node.decision { border: 0; background: transparent; padding-inline: .9rem; min-height: 3.3rem; }
+    .node.decision::before, .node.decision::after { content: ""; position: absolute; z-index: -1; clip-path: polygon(11% 0, 89% 0, 100% 50%, 89% 100%, 11% 100%, 0 50%); transition: background-color .25s; }
+    .node.decision::before { inset: 0; background: var(--line2); }
+    .node.decision::after { inset: 1.5px 2px; background: var(--card); }
+    .node.decision.used::before { background: var(--accent); }
+    .node.decision.used::after { background: color-mix(in srgb, var(--accent) 14%, var(--card)); }
+    .node.on { background: var(--ink); color: var(--bg); border-color: var(--ink); box-shadow: 0 0 0 5px var(--tint); }
+    .node.decision.on { background: transparent; box-shadow: none; }
+    .node.decision.on::before { background: var(--accent); }
+    .node.decision.on::after { background: var(--ink); }
+    .edges, .labels { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    .edges { z-index: 0; } .labels { z-index: 2; }
+    .edges > path { fill: none; stroke: var(--line2); stroke-width: 1.6; stroke-linejoin: round; marker-end: url(#arrow); transition: stroke .25s; }
+    .edges > path.alt { stroke-dasharray: 5 4; }
+    .edges > path.hot { stroke: var(--accent); stroke-width: 2.6; marker-end: url(#arrow-hot); }
+    .tip { fill: var(--line2); } .tip-hot { fill: var(--accent); }
+    .labels text { font: 600 12px var(--body); fill: var(--muted); paint-order: stroke; stroke: var(--card2); stroke-width: 4px; stroke-linejoin: round; }
+    .labels text.hot { fill: var(--accent); font-weight: 700; }
+
+    .explain { min-height: 7.2rem; margin-top: 14px; padding: 16px 18px; border-radius: 18px; background: var(--ink); color: var(--bg); }
+    .explain strong { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font: 700 17px/1.25 var(--display); }
+    .explain strong em { font: 600 12px var(--body); font-style: normal; padding: 2px 8px; border-radius: 999px; background: var(--accent); color: var(--on-accent); }
+    .explain p { margin: .35rem 0 0; font-size: 15px; line-height: 1.55; color: color-mix(in srgb, var(--bg) 88%, transparent); }
+    .explain .next { margin-top: .45rem; font-size: 13.5px; color: color-mix(in srgb, var(--bg) 68%, transparent); }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+    .controls button { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--line2);
+      background: var(--card); font-weight: 600; font-size: 15px; cursor: pointer; transition: transform .15s, background-color .2s; }
+    .controls button:active { transform: scale(.97); }
+    .controls .play { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+    @media (hover: hover) and (pointer: fine) {
+      /* Fixes playback hover styling sticking on touch and removes a filter hover effect. */
+      .controls button:hover { background: var(--card2); }
+      .controls .play:hover { background: var(--accent); opacity: .9; }
+    }
+    .controls svg { width: 16px; height: 16px; }
+    .progress { flex: 1 1 120px; height: 6px; border-radius: 6px; background: var(--line); overflow: hidden; }
+    .progress i { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--accent); transform: scaleX(0); transform-origin: left center; transition: transform .5s var(--ease); }
+    .keys { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+    .keys kbd { padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line2); background: var(--card2); font: 600 12px var(--body); }
+
+    /* ---------- footer: contact, projects, links, page notes ---------- */
+    /* Always dark, like the back of the badge. Its top edge is perforated like the card's tear line. */
+    .foot { --f-bg: #16161a; --f-ink: #f2f0ea; --f-muted: #aeacb5; --f-line: rgb(255 255 255 / 13%); --f-accent: #ff6a3d;
+      position: relative; isolation: isolate; overflow: hidden; width: min(1240px, calc(100% - max(8vw, 32px))); margin: 0 auto 24px;
+      padding: 52px clamp(20px, 4vw, 48px) 22px; border-radius: 30px; background: var(--f-bg); color: var(--f-ink);
+      -webkit-mask: radial-gradient(circle at 50% 0, #0000 8px, #000 8.5px) 0 0 / 30px 100% repeat-x;
+      mask: radial-gradient(circle at 50% 0, #0000 8px, #000 8.5px) 0 0 / 30px 100% repeat-x;
+      transition: background-color .4s var(--ease); }
+    [data-theme="dark"] .foot { --f-bg: #1b1c23; }
+    .foot::before { content: "US"; position: absolute; z-index: -1; right: -.04em; bottom: -.26em; pointer-events: none;
+      font: 800 clamp(160px, 22vw, 300px)/1 var(--display); letter-spacing: -.05em; color: transparent; -webkit-text-stroke: 1.5px var(--f-line); }
+    .foot :focus-visible { outline-color: #8b99ff; }
+    .foot-grid { display: grid; grid-template-columns: minmax(0, 1.8fr) repeat(3, minmax(0, 1fr)); gap: 32px 28px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: .45rem; margin: 0; padding: 6px 12px; border-radius: 999px;
+      background: rgb(255 106 61 / 16%); color: var(--f-accent); font: 600 13.5px var(--body); }
+    .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .foot-title { margin: .8rem 0 .6rem; font: 800 clamp(28px, 3.2vw, 38px)/1.06 var(--display); letter-spacing: -.035em; text-wrap: balance; }
+    .foot-title em { font-style: normal; color: var(--f-accent); white-space: nowrap; }
+    .foot-cta p { margin: 0; max-width: 44ch; color: var(--f-muted); }
+    .foot-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .btn { display: inline-flex; align-items: center; gap: .5rem; min-height: 46px; padding: 0 18px; border: 1px solid var(--f-line); border-radius: 14px;
+      background: transparent; color: var(--f-ink); font: 600 15px var(--body); text-decoration: none; cursor: pointer; transition: transform .2s var(--ease), background-color .2s, border-color .2s; }
+    .btn svg { width: 18px; height: 18px; }
+    .btn.primary { background: var(--f-accent); border-color: var(--f-accent); color: #16161a; }
+    .btn:active { transform: scale(.97); }
+    .foot-mail { margin-top: 12px !important; font: 500 14.5px var(--body); overflow-wrap: anywhere; }
+    .foot h3 { margin: 6px 0 12px; font: 600 13px var(--body); color: var(--f-muted); }
+    .foot ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+    .foot-link { display: inline-flex; align-items: center; gap: .55rem; min-height: 40px; padding: 0; border: 0; background: none; color: var(--f-ink);
+      font: 500 15px var(--body); text-align: left; text-decoration: none; cursor: pointer; transition: color .2s; }
+    .foot-link svg { flex: none; width: 17px; height: 17px; color: var(--f-muted); transition: color .2s; }
+    .foot-link small { color: var(--f-muted); font-size: 13px; }
+    /* Project entries: name above, tagline below, so long taglines never squeeze the name. */
+    .foot-link.proj { display: grid; gap: 1px; min-height: 48px; padding: 4px 0; align-content: center; }
+    .foot-notes li { padding: 7px 0; font-size: 14px; line-height: 1.5; color: var(--f-muted); }
+    .foot kbd { padding: 1px 6px; border: 1px solid var(--f-line); border-radius: 6px; background: rgb(255 255 255 / 6%); color: var(--f-ink); font: 600 12px var(--body); }
+    .foot-base { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 20px; margin-top: 40px; padding-top: 16px;
+      border-top: 2px dashed var(--f-line); font-size: 13.5px; color: var(--f-muted); }
+    .totop { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: 0 16px; border: 1px solid var(--f-line); border-radius: 999px;
+      color: var(--f-ink); font-weight: 600; text-decoration: none; transition: background-color .2s; }
+    .totop svg { width: 16px; height: 16px; }
+    @media (hover: hover) and (pointer: fine) {
+      .foot-link:hover, .foot-link:hover svg { color: var(--f-accent); }
+      .btn:not(.primary):hover, .totop:hover { background: rgb(255 255 255 / 8%); border-color: rgb(255 255 255 / 26%); }
+      .btn.primary:hover { transform: translateY(-2px); }
+    }
+    @media (max-width: 999px) { .foot-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .foot-cta { grid-column: 1 / -1; } }
+    @media (max-width: 640px) { .foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .foot-notes-col { grid-column: 1 / -1; } }
+    @media (max-width: 380px) { .foot-grid { grid-template-columns: minmax(0, 1fr); } }
+    .toast { position: fixed; left: 50%; bottom: 24px; z-index: 60; padding: 12px 18px; border-radius: 14px; background: var(--ink); color: var(--bg); font-weight: 600; font-size: 14.5px;
+      box-shadow: var(--shadow); visibility: hidden; opacity: 0; transform: translate(-50%, 24px);
+      transition: transform .45s var(--ease), opacity .3s, visibility 0s .45s; }
+    .toast.show { visibility: visible; opacity: 1; transform: translate(-50%, 0); transition: transform .45s var(--ease), opacity .3s, visibility 0s; }
+
+    /* Keeps diagnostics opt-in and contained so it does not affect the profile when closed. */
+    /* Uses the small viewport unit so mobile browser chrome cannot hide the drawer. */
+    .diag { position: fixed; z-index: 50; right: 20px; bottom: 20px; width: min(540px, calc(100vw - 40px)); max-height: min(72svh, 720px); overflow: auto; padding: 20px;
+      border: 1px solid var(--line2); border-radius: 18px; background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+    .diag[hidden] { display: none; }
+    .diag-head, .diag-tabs, .diag-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .diag-head { justify-content: space-between; margin-bottom: 12px; }
+    .diag h2 { margin: 0; font: 800 22px/1.2 var(--display); }
+    .diag button, .diag select { min-height: 44px; padding: 8px 12px; border: 1px solid var(--line2); border-radius: 10px; background: var(--card2); color: var(--ink); font: 600 14px var(--body); }
+    .diag button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+    .diag-content { margin-top: 14px; }
+    .diag-list { display: grid; gap: 8px; max-height: 260px; overflow: auto; padding: 0; list-style: none; }
+    .diag-list li, .diag-row { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card2); overflow-wrap: anywhere; }
+    .diag-level { display: inline-block; margin-right: 6px; font-weight: 700; color: var(--muted); }
+    .diag-level.info { color: var(--support); }
+    .diag-level.warn { color: var(--needs); }
+    .diag-level.error { color: var(--poor); }
+    .diag-metric { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .diag-rating { flex: 0 0 auto; padding: 2px 8px; border: 1px solid var(--line2); border-radius: 999px; background: var(--card2); color: var(--ink); font-size: 12px; font-weight: 700; }
+    .diag-rating.good { background: var(--good-bg); color: var(--good); }
+    .diag-rating.needs-improvement { background: var(--needs-bg); color: var(--needs); }
+    .diag-rating.poor { background: var(--poor-bg); color: var(--poor); }
+    .diag-empty { padding: 12px; color: var(--muted); }
+    .diag-tools { margin-top: 12px; }
+    @media (max-width: 520px) {
+      /* Uses the full available width on phones while keeping the drawer scrollable. */
+      .diag { right: 0; bottom: 0; width: 100%; max-height: 78svh; border-radius: 18px 18px 0 0; }
+    }
+
+    /* Wide screens: the card stays on the left and the panel unfolds beside it. */
+    @media (min-width: 1000px) {
+      .stage.open { grid-template-columns: 410px minmax(0, 1fr); justify-items: stretch; }
+      .stage.open .hang { position: sticky; top: 72px; }
+      .stage.open .panel { width: 100%; margin-top: 96px; padding: 36px; }
+    }
+    @media (max-width: 999px) { .panel { width: min(100%, 720px); } }
+    @media (max-width: 720px) {
+      .nav { display: none; }
+      .nav-wrap { position: static; flex: none; }
+      .mark { flex: 1 1 auto; } .top-end { flex: none; }
+      .menu-btn { display: grid; }
+      .menu { left: auto; right: max(4vw, 16px); top: calc(100% + 6px); width: min(340px, calc(100vw - 32px)); transform: none; }
+    }
+    @media (max-width: 420px) { .mark-text small { display: none; } }
+    @media (max-width: 520px) {
+      .body { padding: 16px 20px 22px; } .perf { margin-inline: -20px; } .avatar { margin-left: 20px; }
+      /* Tighter panel and chart padding leave the flowchart its 312px at a 390px phone width, so it stops clipping. */
+      .panel { padding: 16px; border-radius: 24px; }
+      .chart { padding: 4px; border-radius: 18px; }
+      .figs { grid-template-columns: minmax(0, 1fr); }
+      .fig { display: flex; align-items: baseline; gap: 12px; } .fig span { margin: 0; }
+      .fig b { flex: none; min-width: 3.4em; white-space: nowrap; }
+      .flow { column-gap: 1.5rem; row-gap: 1.2rem; padding-inline: 1.1rem; min-width: 19.5rem; }
+      .node { font-size: 12.5px; padding: .35rem .25rem; }
+      .node.start, .node.finish, .node.end, .node.stop { padding-inline: .35rem; }
+      .node.decision { padding-inline: .5rem; }
+      .theme .theme-label { display: none; }
+    }
+    ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <div class="orb"></div>
+    <div class="marquee"><span>Ujjwal Singh · Full-stack engineer ·</span><span>Ujjwal Singh · Full-stack engineer ·</span></div>
+  </div>
+
+  <header class="top" id="topbar">
+    <a class="mark" href="#top" data-go="about" aria-label="Ujjwal Singh, back to top"><i aria-hidden="true">US</i><span class="mark-text" aria-hidden="true"><b>Ujjwal Singh</b><small>Full-stack engineer</small></span></a>
+
+    <div class="nav-wrap">
+      <nav class="nav" aria-label="Sections">
+        <a href="#top" data-go="about" data-nav="about" aria-current="true">About</a>
+        <button type="button" id="projects-btn" data-nav="projects" aria-expanded="false" aria-controls="menu">Projects <span class="count" aria-hidden="true">3</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <a href="#contact" data-go="contact" data-nav="contact">Contact</a>
+      </nav>
+      <div class="menu" id="menu" hidden>
+        <div class="menu-pages">
+          <a href="#top" data-go="about">About</a>
+          <a href="#contact" data-go="contact">Contact</a>
+        </div>
+        <p class="menu-label" id="menu-label">Projects: open one to walk through how it works</p>
+        <ul class="menu-projects" id="menu-projects" aria-labelledby="menu-label"></ul>
+      </div>
+    </div>
+
+    <div class="top-end">
+    <button class="theme" id="theme" type="button" role="switch" aria-label="Dark mode" title="Dark mode" aria-checked="false">
+      <span class="theme-label" id="theme-label">Light</span>
+      <span class="track" aria-hidden="true">
+        <span class="stars"><i></i><i></i><i></i></span>
+        <span class="cloud"></span>
+        <span class="knob"></span>
+      </span>
+      <span class="sr">Dark mode</span>
+    </button>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu">
+      <svg class="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+      <svg class="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="stage" id="stage">
+      <section class="hang" aria-labelledby="name">
+        <svg class="strap" viewBox="0 0 26 112" aria-hidden="true">
+          <rect class="band" x="5" y="-400" width="16" height="482" rx="3"/>
+          <line class="stitch" x1="9" y1="-400" x2="9" y2="80"/><line class="stitch" x1="17" y1="-400" x2="17" y2="80"/>
+          <rect class="clip" x="3" y="78" width="20" height="16" rx="4" stroke-width="1.5"/>
+          <rect class="clip" x="9" y="92" width="8" height="20" rx="3" stroke-width="1.5"/>
+        </svg>
+        <div class="swing" id="swing">
+          <article class="card" id="card">
+            <div class="cover" aria-hidden="true">
+              <svg viewBox="0 0 410 128" preserveAspectRatio="none">
+                <defs>
+                  <pattern id="lines" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+                    <line x1="0" y1="0" x2="0" y2="14" stroke="rgb(255 255 255 / 16%)" stroke-width="5"/>
+                  </pattern>
+                </defs>
+                <rect width="410" height="128" fill="url(#lines)"/>
+                <circle cx="350" cy="10" r="86" fill="rgb(255 255 255 / 12%)"/>
+                <circle cx="350" cy="10" r="52" fill="rgb(255 255 255 / 14%)"/>
+                <path d="M0 104 C 90 80, 170 128, 260 102 S 380 86, 410 96 L410 128 L0 128 Z" fill="rgb(0 0 0 / 10%)"/>
+              </svg>
+              <div class="slot"></div>
+            </div>
+            <div class="avatar" aria-hidden="true">US</div>
+            <div class="body">
+              <h1 id="name">Ujjwal Singh</h1>
+              <p class="role"><b>Full-stack engineer</b> · backends &amp; AI</p>
+              <p class="summary">I build event-driven backends and AI pipelines, and plan for what happens when they fail. Lately: a RAG agent that checks its own answers and knows when to say “I can’t answer that”, a habit app where every screen stays in sync, and a monitoring system that turns a firehose of server readings into the few alerts that matter.</p>
+
+              <nav class="links" aria-label="Profiles">
+                <a href="https://github.com/UjjwalSingh01" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+                </a>
+                <a href="https://www.linkedin.com/in/ujjwal-singh-43868723b/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>
+                </a>
+                <a href="https://portfolio-ucyn.netlify.app/" target="_blank" rel="noopener" aria-label="Portfolio" title="Portfolio">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.9 6 3.9 9.5s-1.3 6.7-3.9 9.5c-2.6-2.8-3.9-6-3.9-9.5S9.4 5.3 12 2.5Z"/></svg>
+                </a>
+                <a href="mailto:usingh07860@gmail.com" aria-label="Email" title="Email">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>
+                </a>
+              </nav>
+              <div class="mail"><span id="email">usingh07860@gmail.com</span><button class="copy" id="copy" type="button">Copy</button></div>
+
+              <div class="perf" aria-hidden="true"></div>
+              <p class="label" id="skills-label">Three skills, each with the project that proves it</p>
+              <ul class="skills" id="skills" aria-labelledby="skills-label"></ul>
+              <p class="hint">Pick a skill to unfold the card and walk through how the project works.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel" id="panel" aria-labelledby="p-title" hidden>
+        <div class="ph">
+          <span class="chip" id="p-skill"></span>
+          <button class="close" id="close" type="button" aria-label="Close project">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <h2 id="p-title" tabindex="-1"></h2>
+        <p class="lead" id="p-lead"></p>
+        <a class="repo" id="p-repo" target="_blank" rel="noopener" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+          <span>View the code on GitHub</span>
+        </a>
+        <div class="figs" id="p-figs"></div>
+        <div class="used"><h3>How I used the skill</h3><p id="p-used"></p></div>
+        <div class="how">
+          <div class="how-head">
+            <h3>How it works</h3>
+            <ul class="legend" aria-label="Flowchart key">
+              <li><i class="l-pill" aria-hidden="true"></i>Start / end</li>
+              <li><i class="l-hex" aria-hidden="true"></i>Decision</li>
+              <li><i class="l-used" aria-hidden="true"></i>Skill used</li>
+              <li><i class="l-dash" aria-hidden="true"></i>Branch or loop</li>
+            </ul>
+          </div>
+          <div class="chart"><div class="flow" id="flow" role="group" aria-label="Project flowchart. Select a step to read what happens there."></div></div>
+          <div class="explain" id="explain" aria-live="polite"></div>
+          <div class="controls">
+            <button type="button" id="prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Previous</button>
+            <button type="button" id="play" class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="play-icon" d="M7 4.5v15l13-7.5z"/></svg><span id="play-text">Play</span></button>
+            <button type="button" id="next">Next<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+            <div class="progress" aria-hidden="true"><i id="progress"></i></div>
+          </div>
+          <p class="keys"><kbd>←</kbd> <kbd>→</kbd> step through · <kbd>Space</kbd> play · <kbd>Esc</kbd> fold the card</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot" id="contact" aria-labelledby="foot-title">
+    <div class="foot-grid">
+      <div class="foot-cta">
+        <p class="eyebrow">Contact</p>
+        <h2 class="foot-title" id="foot-title">Let’s build something that <em>holds up</em>.</h2>
+        <p>Questions about one of these projects, or a role I could help with? Email is the quickest way to reach me.</p>
+        <div class="foot-actions">
+          <a class="btn primary" href="mailto:usingh07860@gmail.com" data-link="email">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>
+            Email me
+          </a>
+          <button class="btn" id="foot-copy" type="button">Copy address</button>
+        </div>
+        <p class="foot-mail" id="foot-email">usingh07860@gmail.com</p>
+      </div>
+
+      <div>
+        <h3>Projects</h3>
+        <ul id="foot-projects"></ul>
+      </div>
+
+      <div>
+        <h3>Elsewhere</h3>
+        <ul>
+          <li><a class="foot-link" href="https://github.com/UjjwalSingh01" target="_blank" rel="noopener" data-link="github">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></li>
+          <li><a class="foot-link" href="https://www.linkedin.com/in/ujjwal-singh-43868723b/" target="_blank" rel="noopener" data-link="linkedin">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>LinkedIn</a></li>
+          <li><a class="foot-link" href="https://portfolio-ucyn.netlify.app/" target="_blank" rel="noopener" data-link="portfolio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.9 6 3.9 9.5s-1.3 6.7-3.9 9.5c-2.6-2.8-3.9-6-3.9-9.5S9.4 5.3 12 2.5Z"/></svg>Portfolio</a></li>
+          <li><a class="foot-link" href="mailto:usingh07860@gmail.com" data-link="email">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>Email</a></li>
+        </ul>
+      </div>
+
+      <div class="foot-notes-col">
+        <h3>About this page</h3>
+        <ul class="foot-notes">
+          <li>One index.html: HTML, CSS and vanilla JavaScript, no frameworks.</li>
+          <li>Flowcharts traced from each project’s code.</li>
+          <li>Press <kbd>Shift</kbd> + <kbd>D</kbd> for live page diagnostics.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="foot-base">
+      <span>© <span id="year">2026</span> Ujjwal Singh · Light and dark themes, remembered on this device</span>
+      <a class="totop" href="#top" data-go="about">Back to top
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+      </a>
+    </div>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <aside class="diag" id="diag" role="dialog" aria-modal="false" aria-labelledby="diag-title" hidden>
+    <div class="diag-head"><h2 id="diag-title">Page diagnostics</h2><button type="button" id="diag-close" aria-label="Close diagnostics" title="Close diagnostics">×</button></div>
+    <div class="diag-tabs" role="tablist" aria-label="Diagnostic views">
+      <button type="button" role="tab" id="diag-tab-vitals" aria-controls="diag-content" aria-selected="true" tabindex="0" data-diag-tab="vitals">Vitals</button>
+      <button type="button" role="tab" id="diag-tab-events" aria-controls="diag-content" aria-selected="false" tabindex="-1" data-diag-tab="events">Events</button>
+      <button type="button" role="tab" id="diag-tab-errors" aria-controls="diag-content" aria-selected="false" tabindex="-1" data-diag-tab="errors">Errors</button>
+      <button type="button" role="tab" id="diag-tab-environment" aria-controls="diag-content" aria-selected="false" tabindex="-1" data-diag-tab="environment">Environment</button>
+    </div>
+    <div class="diag-content" id="diag-content" role="tabpanel" tabindex="0" aria-labelledby="diag-tab-vitals" aria-live="polite"></div>
+    <div class="diag-tools"><select id="diag-filter" aria-label="Filter events by level"><option value="all">All levels</option><option>debug</option><option>info</option><option>warn</option><option>error</option></select>
+      <button type="button" id="diag-copy">Copy report as JSON</button><button type="button" id="diag-clear">Clear</button><button type="button" id="diag-pause" aria-pressed="false">Pause live updates</button></div>
+  </aside>
+
+  <script>
+  {
+    const root = document.documentElement;
+    const $ = id => document.getElementById(id);
+    const reduced = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+    const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+    const wide = matchMedia('(min-width: 1000px)');
+    const SVG = 'http://www.w3.org/2000/svg';
+    const safeString = value => String(value)
+      .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[redacted email]')
+      .replace(/(https?:\/\/[^\s?#]+)[^\s]*/gi, '$1');
+    const safeData = value => {
+      if (typeof value === 'string') return safeString(value);
+      if (Array.isArray(value)) return value.map(safeData);
+      if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, safeData(item)]));
+      return value;
+    };
+    const OBS_ENDPOINT = '';
+    const obs = {
+      sessionId: window.crypto?.randomUUID ? window.crypto.randomUUID() : `visit-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`,
+      events: [], counts: {}, errors: [], vitals: {}, debug: location.hash === '#debug', panelOpen: false, paused: false,
+      record(level, event, data) {
+        const entry = this.log(level, event, data);
+        return entry;
+      },
+      log(level, event, data = {}) {
+        const entry = { t: Math.round(performance.now()), at: new Date().toISOString(), level, event, data: safeData(data), sessionId: this.sessionId };
+        this.events.push(entry);
+        if (this.events.length > 200) this.events.shift();
+        this.counts[event] = (this.counts[event] || 0) + 1;
+        if (level === 'error') { this.errors.push(entry); if (this.errors.length > 200) this.errors.shift(); }
+        if (this.debug) {
+          const colors = { debug: '#64748b', info: '#2563eb', warn: '#d97706', error: '#dc2626' };
+          console.groupCollapsed(`%c${level.toUpperCase()}%c ${event}`, `color:${colors[level] || '#16161a'};font-weight:bold`, 'color:inherit');
+          console.log(entry);
+          console.groupEnd();
+        }
+        if (this.panelOpen && !this.paused) scheduleDiagRender();
+        return entry;
+      }
+    };
+    // Keep global errors private while preserving enough sanitized context to diagnose failures.
+    window.addEventListener('error', event => obs.log('error', 'js.error', {
+      message: safeString(event.message || 'Script error'), source: safeString(event.filename || ''), line: event.lineno, col: event.colno
+    }));
+    window.addEventListener('unhandledrejection', event => {
+      const reason = event.reason instanceof Error ? `${event.reason.name}: ${event.reason.message}` : typeof event.reason;
+      obs.log('error', 'js.unhandled_rejection', { reason: safeString(reason) });
+    });
+    if (root.dataset.themeStorageBlocked) {
+      obs.log('warn', 'theme.storage_blocked');
+      delete root.dataset.themeStorageBlocked;
+    }
+    const VITAL_LIMITS = { lcp: [2500, 4000], cls: [.1, .25], inp: [200, 500], fcp: [1800, 3000], ttfb: [800, 1800] };
+    const rateVital = (name, value) => {
+      const [good, poor] = VITAL_LIMITS[name];
+      const rating = value <= good ? 'good' : value <= poor ? 'needs-improvement' : 'poor';
+      obs.vitals[name] = { value: Math.round(value * 100) / 100, rating };
+      obs.log('info', `vitals.${name}`, obs.vitals[name]);
+    };
+    const recordTiming = (name, duration, level = 'info') => {
+      const value = Math.round(duration * 100) / 100;
+      obs.log(level, name, { duration: value, unit: 'ms' });
+      return value;
+    };
+    let measureId = 0;
+    const beginMeasure = name => { const mark = `${name}.start.${++measureId}`; performance.mark(mark); return { mark, id: measureId, started: performance.now() }; };
+    const endMeasure = (name, timing, level = 'info') => {
+      const end = `${name}.end.${timing.id}`;
+      performance.mark(end); performance.clearMeasures(name); performance.measure(name, timing.mark, end);
+      const duration = performance.getEntriesByName(name).at(-1)?.duration ?? performance.now() - timing.started;
+      performance.clearMarks(timing.mark); performance.clearMarks(end); performance.clearMeasures(name);
+      return recordTiming(name, duration, level);
+    };
+    const observedTypes = window.PerformanceObserver?.supportedEntryTypes || [];
+    let lastLcp = 0, lcpObserver = null;
+    if (observedTypes.includes('largest-contentful-paint')) {
+      try {
+        lcpObserver = new PerformanceObserver(list => list.getEntries().forEach(entry => { lastLcp = entry.startTime; }));
+        lcpObserver.observe({ type: 'largest-contentful-paint', buffered: true });
+      } catch (_) { lcpObserver = null; }
+    }
+    const finishLcp = () => {
+      if (!lcpObserver) return;
+      lcpObserver.takeRecords().forEach(entry => { lastLcp = entry.startTime; });
+      lcpObserver.disconnect(); lcpObserver = null; rateVital('lcp', lastLcp);
+    };
+    window.addEventListener('pointerdown', finishLcp, { once: true, passive: true });
+    window.addEventListener('keydown', finishLcp, { once: true, passive: true });
+    let clsValue = 0, clsWindowStart = 0, clsWindowLast = 0, clsWindowValue = 0;
+    if (observedTypes.includes('layout-shift')) {
+      try {
+        new PerformanceObserver(list => list.getEntries().forEach(entry => {
+          if (entry.hadRecentInput) return;
+          if (!clsWindowStart || entry.startTime - clsWindowLast > 1000 || entry.startTime - clsWindowStart > 5000) {
+            clsWindowStart = entry.startTime; clsWindowValue = 0;
+          }
+          clsWindowLast = entry.startTime; clsWindowValue += entry.value; clsValue = Math.max(clsValue, clsWindowValue); rateVital('cls', clsValue);
+        })).observe({ type: 'layout-shift', buffered: true });
+      } catch (_) {}
+    }
+    if (observedTypes.includes('event')) {
+      try {
+        const interactions = new Map(); let worstInteraction = 0;
+        new PerformanceObserver(list => list.getEntries().forEach(entry => {
+          const id = entry.interactionId || entry.startTime;
+          interactions.set(id, Math.max(interactions.get(id) || 0, entry.duration));
+          const worst = Math.max(...interactions.values());
+          if (worst > worstInteraction) { worstInteraction = worst; rateVital('inp', worst); }
+        })).observe({ type: 'event', buffered: true, durationThreshold: 40 });
+      } catch (_) {}
+    }
+    if (observedTypes.includes('paint')) {
+      try { new PerformanceObserver(list => { const entry = list.getEntries().find(item => item.name === 'first-contentful-paint'); if (entry) rateVital('fcp', entry.startTime); }).observe({ type: 'paint', buffered: true }); } catch (_) {}
+    }
+    if (observedTypes.includes('layout-shift') && !obs.vitals.cls) rateVital('cls', 0);
+    if (observedTypes.includes('event') && !obs.vitals.inp) rateVital('inp', 0);
+    const navigation = performance.getEntriesByType?.('navigation')?.[0];
+    if (navigation) rateVital('ttfb', navigation.responseStart || 0);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        finishLcp();
+        if (!obs.vitals.cls) rateVital('cls', clsValue);
+        if (!obs.vitals.inp) rateVital('inp', 0);
+        obs.log('info', 'page.hidden');
+        if (OBS_ENDPOINT && navigator.sendBeacon) {
+          try {
+            const batch = JSON.stringify({ sessionId: obs.sessionId, events: obs.events });
+            navigator.sendBeacon(OBS_ENDPOINT, new Blob([batch], { type: 'application/json' }));
+          } catch (_) { obs.log('warn', 'observability.beacon_failed'); }
+        }
+      } else obs.log('info', 'page.visible');
+    });
+    if (document.fonts?.ready) document.fonts.ready.then(() => obs.log('info', 'fonts.loaded', { duration: Math.round(performance.now()) }));
+    obs.log('info', 'motion.reduced', { value: reduced.matches });
+
+    /* ---------------- theme ---------------- */
+    const themeBtn = $('theme');
+    const paintTheme = (theme, persist = true) => {
+      root.dataset.theme = theme;
+      themeBtn.setAttribute('aria-checked', String(theme === 'dark'));
+      $('theme-label').textContent = theme === 'dark' ? 'Dark' : 'Light';
+      if (persist) {
+        root.dataset.themeSource = 'saved';
+        try { localStorage.setItem('profile-theme', theme); } catch (_) { obs.log('warn', 'theme.storage_blocked'); }
+      }
+    };
+    paintTheme(root.dataset.theme === 'dark' ? 'dark' : 'light', false);
+    let requestedTheme = root.dataset.theme, themeOperation = 0;
+    const systemTheme = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    systemTheme?.addEventListener?.('change', event => {
+      if (root.dataset.themeSource !== 'system') return;
+      const from = root.dataset.theme, to = event.matches ? 'dark' : 'light';
+      requestedTheme = to; themeOperation += 1;
+      paintTheme(to, false); obs.log('info', 'theme.toggle', { from, to, method: 'system' });
+    });
+    themeBtn.addEventListener('click', () => {
+      const from = requestedTheme, next = from === 'dark' ? 'light' : 'dark', timing = beginMeasure('theme.switch');
+      requestedTheme = next;
+      const operation = ++themeOperation;
+      const apply = () => { if (operation === themeOperation) paintTheme(next); };
+      let completed = false;
+      const complete = () => { if (completed) return; completed = true; endMeasure('theme.switch', timing); obs.log('info', 'theme.toggle', { from, to: next, method: 'click' }); };
+      if (typeof document.startViewTransition !== 'function' || reduced.matches) { apply(); complete(); return; }
+      try {
+        // The farthest corner keeps the reveal covering the whole viewport.
+        const rect = themeBtn.getBoundingClientRect();
+        const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
+        const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+        const t = document.startViewTransition(apply);
+        t.ready.then(() => root.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+          { duration: 700, easing: getComputedStyle(root).getPropertyValue('--ease').trim(), pseudoElement: '::view-transition-new(root)' }
+        )).then(animation => animation.finished).then(complete).catch(() => {
+          if (operation === themeOperation) { obs.log('warn', 'theme.view_transition_failed'); apply(); }
+          complete();
+        });
+      } catch (_) { if (operation === themeOperation) { obs.log('warn', 'theme.view_transition_failed'); apply(); } complete(); }
+    });
+
+    /* ---------------- toast and copy ---------------- */
+    let toastTimer = 0;
+    const toast = text => {
+      const el = $('toast');
+      el.textContent = text; el.classList.add('show');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    };
+    // One copy routine for the card and the footer; if the clipboard is blocked, select the visible address instead.
+    const copyEmail = async (btn, textEl, source) => {
+      const email = $('email').textContent.trim();
+      btn.dataset.label ??= btn.textContent.trim();
+      try {
+        await navigator.clipboard.writeText(email);
+        obs.log('info', 'email.copy', { ok: true, source });
+        toast('Email copied to clipboard');
+        btn.textContent = 'Copied';
+        clearTimeout(btn.resetTimer); btn.resetTimer = setTimeout(() => { btn.textContent = btn.dataset.label; }, 1600);
+      } catch (_) {
+        obs.log('warn', 'clipboard.denied');
+        obs.log('info', 'email.copy', { ok: false, source });
+        const range = document.createRange(); range.selectNodeContents(textEl);
+        const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+        toast('Selected. Press Ctrl+C (or ⌘C) to copy');
+      }
+    };
+    $('copy').addEventListener('click', () => copyEmail($('copy'), $('email'), 'card'));
+    $('foot-copy').addEventListener('click', () => copyEmail($('foot-copy'), $('foot-email'), 'footer'));
+    document.querySelectorAll('.links a, a[data-link]').forEach(link => link.addEventListener('click', () => {
+      const names = { GitHub: 'github', LinkedIn: 'linkedin', Portfolio: 'portfolio', Email: 'email' };
+      obs.log('info', 'link.click', { name: link.dataset.link || names[link.getAttribute('aria-label')] || 'unknown', place: link.closest('.foot') ? 'footer' : 'card' });
+    }));
+
+    /* ---------------- data: skills, projects, flowcharts ----------------
+       node: [id, column 1-3, row, kind, label, tool, what happens]
+             kind: start | step | decision | end | finish | stop
+       edge: [from, to, exit+entry side (t/b/l/r), label, branch-or-loop, lane]
+       path: the main route Play walks. */
+    const ICONS = {
+      api: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M3 12h4M17 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg>',
+      react: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg>',
+      stream: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11M3 12h15M3 17h8"/><path d="m16 4 3 3-3 3M19 14l2 3-2 3"/></svg>'
+    };
+    const GO = '<svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+
+    const PROJECTS = [
+      {
+        key: 'ragnesis', skill: 'FastAPI + LangChain', icon: 'api', title: 'Ragnesis', tag: 'Agentic RAG',
+        lead: 'A multimodal, self-correcting RAG system. It routes each question to the right retrieval strategy, checks every claim against its evidence, and abstains when it cannot support an answer instead of guessing.',
+        used: 'FastAPI serves the API and streams every decision over Server-Sent Events. LangChain chat models make every model call; LangGraph runs the state graph with its loops and human approval pauses.',
+        link: '',
+        figs: [['28', 'nodes in the agent graph'], ['4', 'retrieval strategies'], ['3', 'loops, each with a hard limit']],
+        nodes: [
+          ['q', 2, 1, 'start', 'Question in', 'FastAPI', 'POST /api/query. FastAPI opens a Server-Sent Events stream, so each decision below shows up live in the trace panel while the answer is still being written.'],
+          ['safe', 2, 2, 'decision', 'Input safe?', '', 'Cheap regex checks, no model call. Over 4,000 characters or a prompt-injection pattern is blocked; emails, card numbers and API keys are scrubbed and the run continues.'],
+          ['cache', 2, 3, 'decision', 'Seen before?', '', 'A follow-up is first rewritten into a standalone question. A semantic cache then looks for an equivalent one (similarity ≥ 0.93) on the same corpus version, so a new upload invalidates old answers.'],
+          ['plan', 2, 4, 'step', 'Pick a strategy', 'LangChain', 'A structured-output call through a LangChain chat model labels the intent and picks one of four ways to gather evidence. An uploaded image skips retrieval and is answered directly.'],
+          ['full', 1, 5, 'step', 'Whole docs / scan all', '', 'For “summarise this report” or “how many documents mention X”. Above 10 documents the graph pauses with interrupt() and asks you to approve the cost; declining falls back to hybrid search.'],
+          ['hybrid', 2, 5, 'step', 'Hybrid search', '', 'The default. pgvector similarity and Postgres full-text search run side by side and are merged with Reciprocal Rank Fusion into the top 6 passages.'],
+          ['fan', 3, 5, 'step', 'Split & fan out', '', 'A multi-hop question is split into sub-questions. LangGraph’s Send() retrieves each one in parallel and the results are merged.'],
+          ['grade', 2, 6, 'step', 'Grade passages', 'LangChain', 'A cheaper critic model judges every passage relevant or not, in parallel, so weak evidence never reaches the answer.'],
+          ['enough', 2, 7, 'decision', 'Enough evidence?', '', 'Go on if at least 34% of passages survived. Otherwise rewrite the query once; if the rewrite was already used, consider the web.'],
+          ['rewrite', 1, 7, 'step', 'Rewrite query', '', 'One rewrite in the documents’ own terms, then a fresh hybrid search. Capped at one, so the query cannot drift away from what was asked.'],
+          ['web', 3, 7, 'step', 'Gated web search', '', 'Allowed only if no confidential document is in scope, a web call is left in the budget, and the question needs newer facts than the corpus has or the corpus provably lacks them. Otherwise the run abstains.'],
+          ['draft', 2, 8, 'step', 'Draft answer', 'LangChain', 'The generator model streams the answer token by token over SSE, using only the numbered sources and citing each sentence like [S1].'],
+          ['check', 2, 9, 'decision', 'Claims hold up?', '', 'The draft is split into claims. Each is checked against the sources, risky ones are fact-checked, and the whole answer is checked against the question. Mostly unsupported sends it back to rewrite the query instead.'],
+          ['redraft', 1, 9, 'step', 'Redraft', '', 'Generation was at fault, so write the answer again from the same evidence with the list of problems found. At most 2 rounds.'],
+          ['respond', 2, 10, 'finish', 'Respond', 'FastAPI', 'Citations are attached claim by claim, PII is scrubbed from the answer, the run is saved, and the final SSE “done” event closes the stream.'],
+          ['abstain', 3, 10, 'stop', 'Abstain', '', 'Stops when drafts stop changing (similarity > 0.95), after 2 redrafts, or when the token, money or time budget runs out, and says what the documents could not support.']
+        ],
+        edges: [
+          ['q', 'safe', 'bt'], ['safe', 'cache', 'bt', 'safe'], ['safe', 'respond', 'll', 'blocked', 1, 0],
+          ['cache', 'plan', 'bt', 'new'], ['cache', 'respond', 'll', 'hit', 1, 1],
+          ['plan', 'full', 'lt', 'whole doc', 1], ['plan', 'hybrid', 'bt', 'lookup'], ['plan', 'fan', 'rt', 'multi-hop', 1],
+          ['full', 'grade', 'bt', '', 1], ['hybrid', 'grade', 'bt'], ['fan', 'grade', 'bt', '', 1],
+          ['grade', 'enough', 'bt'], ['enough', 'draft', 'bt', 'yes'], ['enough', 'rewrite', 'lr', 'weak', 1],
+          ['rewrite', 'grade', 'tl', 'retry', 1], ['enough', 'web', 'rl', 'again', 1],
+          ['web', 'draft', 'br', 'found', 1], ['web', 'abstain', 'rr', 'blocked', 1],
+          ['draft', 'check', 'bt'], ['check', 'respond', 'bt', 'yes'], ['check', 'redraft', 'lr', 'fixable', 1],
+          ['redraft', 'draft', 'tl', '≤ 2×', 1], ['check', 'abstain', 'rt', 'stuck', 1], ['abstain', 'respond', 'lr', '', 1]
+        ],
+        path: ['q', 'safe', 'cache', 'plan', 'hybrid', 'grade', 'enough', 'draft', 'check', 'respond']
+      },
+      {
+        key: 'zenith', skill: 'React', icon: 'react', title: 'ZenithCatalyst', tag: 'Habit coaching app',
+        lead: 'A habit coaching app with streaks, points, charts and an AI coach. When you tick a habit, every screen that depends on it updates without a page reload.',
+        used: 'TanStack Query keeps the habit list, charts and profile in sync from one shared invalidation function. An Axios interceptor renews an expired login in the background, then replays the request.',
+        link: 'https://github.com/UjjwalSingh01/ZenithCatalyst',
+        figs: [['5', 'caches marked stale on every tick'], ['1', 'refresh call while other requests queue'], ['+10', 'XP per habit, paid once a day']],
+        nodes: [
+          ['tick', 2, 1, 'start', 'Tick a habit', 'React', 'On the Today page the user ticks a habit, or a sub-habit, for the selected day.'],
+          ['send', 2, 2, 'step', 'Send the change', 'React', 'A TanStack Query mutation posts {date, completed} to /api/habits/:id/toggle through an Axios client that attaches the access token.'],
+          ['auth', 2, 3, 'decision', 'Login still valid?', '', 'Express verifies the JWT and compares its version with the one cached in Redis, so “sign out everywhere” kills old tokens at once.'],
+          ['refresh', 3, 3, 'step', 'Renew login', 'React', 'An Axios interceptor catches the 401 and makes a single refresh call while other failed requests queue behind it, then stores the new tokens and replays the original request.'],
+          ['signin', 3, 4, 'stop', 'Back to sign-in', '', 'No refresh token, or the refresh failed: tokens are cleared and the user is sent back to the start page.'],
+          ['save', 2, 4, 'step', 'Save the day', '', 'Prisma upserts one HabitDate row per habit per day in PostgreSQL. Ticking every sub-habit marks the parent habit done too.'],
+          ['done', 2, 5, 'decision', 'Ticked on?', '', 'Unticking only saves the row. XP is never taken back, and never paid twice.'],
+          ['paid', 2, 6, 'decision', 'XP paid already?', '', 'A conditional update claims the day only while xpAwarded is still 0, so double clicks or tick → untick → tick cannot farm points.'],
+          ['award', 2, 7, 'step', 'Award XP & streak', '', '+10 XP, plus 5 more if the habit was kept on its last due day, so weekend-only habits don’t break every Saturday. Level, longest streak and badges update with it.'],
+          ['stale', 2, 8, 'step', 'Mark 5 caches stale', 'React', 'One shared function, invalidateHabitData, marks the habit list, Today’s list, challenge grid, analytics and profile out of date, so no screen is forgotten.'],
+          ['open', 2, 9, 'decision', 'Screen on view?', '', 'TanStack Query refetches the queries on screen now. The rest wait, rather than firing a request for every cached range on each tick.'],
+          ['now', 1, 10, 'finish', 'Updates now', 'React', 'The page you are on shows the change at once, with no reload.'],
+          ['later', 3, 10, 'finish', 'Fresh on next visit', '', 'Other pages fetch new data the next time they are shown, instead of the version you left behind.']
+        ],
+        edges: [
+          ['tick', 'send', 'bt'], ['send', 'auth', 'bt'], ['auth', 'save', 'bt', 'yes'],
+          ['auth', 'refresh', 'rl', '401', 1], ['refresh', 'send', 'tr', 'retry', 1], ['refresh', 'signin', 'bt', 'fails', 1],
+          ['save', 'done', 'bt'], ['done', 'paid', 'bt', 'yes'], ['done', 'stale', 'll', 'no', 1],
+          ['paid', 'award', 'bt', 'no'], ['paid', 'stale', 'rr', 'yes', 1], ['award', 'stale', 'bt'],
+          ['stale', 'open', 'bt'], ['open', 'now', 'lt', 'yes'], ['open', 'later', 'rt', 'no', 1]
+        ],
+        path: ['tick', 'send', 'auth', 'save', 'done', 'paid', 'award', 'stale', 'open', 'now']
+      },
+      {
+        key: 'sentinel', skill: 'Redis + Kafka', icon: 'stream', title: 'Sentinel', tag: 'Real-time monitoring',
+        lead: 'A monitoring system that watches servers in real time. It turns a constant stream of readings into alerts, without ever sending the same one twice.',
+        used: 'Kafka carries every server reading, keyed by server to keep each one in order. Redis blocks repeat alerts with cooldown keys and broadcasts new incidents to the dashboard and the pager over Pub/Sub.',
+        link: 'https://github.com/UjjwalSingh01/Sentinel',
+        figs: [['5 min', 'cooldown before an alert can repeat'], ['60 s', 'window that groups a multi-server storm'], ['15 min', 'until an unacknowledged alert escalates']],
+        nodes: [
+          ['read', 2, 1, 'start', 'Server reading', '', 'The simulator, or an agent on a server, posts CPU, memory, disk and latency to the ingestion API.'],
+          ['valid', 2, 2, 'decision', 'Valid & ready?', '', 'Pydantic validates the payload. If the Kafka producer is still connecting, the API answers 503 instead of quietly dropping the reading.'],
+          ['reject', 3, 2, 'stop', 'Rejected', '', 'The sender gets a 422 or 503 and can retry. Nothing half-written enters the pipeline.'],
+          ['publish', 2, 3, 'step', 'Publish to Kafka', 'Kafka', 'Sent to the metrics topic on Redpanda, keyed by server id, so each server’s readings stay in order on one partition.'],
+          ['consume', 2, 4, 'step', 'Consume & store', 'Kafka', 'The processor’s consumer group reads the topic, writes the reading to TimescaleDB and refreshes the server’s live state in a Redis hash that expires after 5 minutes.'],
+          ['rule', 2, 5, 'decision', 'A rule fires?', '', 'Sliding windows test every active rule: values held over a threshold, error-log rates, or AND/OR mixes of both. Rule edits reach the processor instantly over Redis Pub/Sub.'],
+          ['wait', 1, 5, 'step', 'Next reading', '', 'Nothing fired. The window simply moves on with the next reading.'],
+          ['cool', 2, 6, 'decision', 'Sent recently?', 'Redis', 'Redis keeps a cooldown key per server and rule for 5 minutes. If the key exists, this alert has already gone out.'],
+          ['quiet', 1, 6, 'stop', 'Stay quiet', '', 'Same alert, same server, inside 5 minutes: nobody is told twice.'],
+          ['claimed', 2, 7, 'decision', 'Already owned?', '', 'If someone has acknowledged, or been assigned, an open incident for this rule and server, no new incident is opened.'],
+          ['recur', 3, 7, 'end', 'Log recurrence', 'Redis', 'Filed under the owner’s incident as an occurrence and sent on the quiet alerts:update channel. The count rises on screen, but nobody is paged again.'],
+          ['storm', 2, 8, 'decision', 'Same storm?', '', 'A fingerprint of rule + server group + minute (prod-web-01 and prod-web-02 share a group) finds a parent incident opened in the last 60 seconds.'],
+          ['child', 3, 8, 'end', 'File as child', '', 'Saved under the parent and not broadcast, so a 20-server outage is one alert, not 20.'],
+          ['open', 2, 9, 'step', 'Open & broadcast', 'Redis', 'Creates the incident with the surrounding error logs and the two slowest traces attached, sets the cooldown, and publishes it on the Redis “alerts” channel.'],
+          ['dash', 1, 10, 'finish', 'Live dashboard', '', 'The API is subscribed to alerts and alerts:update and pushes each one to every open console over SSE.'],
+          ['page', 3, 10, 'finish', 'Page on‑call', '', 'The notification service emails whoever is on call, then escalates to the admins if nobody acknowledges within 15 minutes. A Redis sorted set holds the timers.']
+        ],
+        edges: [
+          ['read', 'valid', 'bt'], ['valid', 'publish', 'bt', 'yes'], ['valid', 'reject', 'rl', 'no', 1],
+          ['publish', 'consume', 'bt'], ['consume', 'rule', 'bt'],
+          ['rule', 'cool', 'bt', 'yes'], ['rule', 'wait', 'lr', 'no', 1], ['wait', 'consume', 'tl', 'loop', 1],
+          ['cool', 'claimed', 'bt', 'no'], ['cool', 'quiet', 'lr', 'yes', 1],
+          ['claimed', 'storm', 'bt', 'no'], ['claimed', 'recur', 'rl', 'yes', 1],
+          ['storm', 'open', 'bt', 'no'], ['storm', 'child', 'rl', 'yes', 1],
+          ['open', 'dash', 'bt'], ['open', 'page', 'bt']
+        ],
+        path: ['read', 'valid', 'publish', 'consume', 'rule', 'cool', 'claimed', 'storm', 'open', 'page']
+      }
+    ].map(p => {
+      const nodes = p.nodes.map(([id, col, row, kind, label, tool, text]) => ({ id, col, row, kind, label, tool, text }))
+        .sort((a, b) => a.row - b.row || a.col - b.col);
+      const edges = p.edges.map(([from, to, ports, label = '', alt = 0, lane = 0]) => ({ from, to, fp: ports[0], tp: ports[1], label, alt: !!alt, lane }));
+      return { ...p, nodes, byId: new Map(nodes.map(n => [n.id, n])), edges };
+    });
+
+    /* ---------------- skills list ---------------- */
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    $('skills').innerHTML = PROJECTS.map((p, i) => `
+      <li><button class="skill" type="button" data-i="${i}" aria-expanded="false" aria-controls="panel">
+        <span class="ic" aria-hidden="true">${ICONS[p.icon]}</span>
+        <span><strong>${esc(p.skill)}</strong><small>${esc(p.title)} · ${esc(p.tag)}</small></span>
+        ${GO}
+      </button></li>`).join('');
+    const skillBtns = [...document.querySelectorAll('.skill')];
+
+    /* ---------------- card: drop-in swing and pointer tilt ---------------- */
+    const swing = $('swing'), card = $('card');
+    if (!reduced.matches) {
+      swing.animate([
+        { transform: 'translateY(-140%) rotate(0deg)', opacity: 0 },
+        { transform: 'translateY(0) rotate(7deg)', opacity: 1, offset: .38 },
+        { transform: 'rotate(-4.5deg)', offset: .58 },
+        { transform: 'rotate(2.2deg)', offset: .76 },
+        { transform: 'rotate(-.8deg)', offset: .9 },
+        { transform: 'rotate(0deg)' }
+      ], { duration: 1500, easing: 'cubic-bezier(.22,.61,.36,1)' });
+      [...card.querySelectorAll('.avatar, h1, .role, .summary, .links, .mail, .label, .skills li, .hint')].forEach((el, i) =>
+        el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 500, delay: 550 + i * 60, easing: 'cubic-bezier(.2,.75,.2,1)', fill: 'backwards' }));
+    }
+    card.addEventListener('pointermove', e => {
+      if (!finePointer.matches || reduced.matches) return;
+      const r = card.getBoundingClientRect();
+      const px = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      const py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+      card.style.transform = `perspective(1100px) rotateX(${(.5 - py) * 6}deg) rotateY(${(px - .5) * 8}deg)`;
+      card.style.setProperty('--gx', `${px * 100}%`); card.style.setProperty('--gy', `${py * 100}%`); card.style.setProperty('--glare', '1');
+    });
+    card.addEventListener('pointerleave', () => {
+      card.style.transform = '';
+      card.style.removeProperty('--gx'); card.style.removeProperty('--gy');
+      card.style.setProperty('--glare', '0');
+    });
+
+    /* ---------------- flowchart ---------------- */
+    const flowEl = $('flow'), panel = $('panel'), stage = $('stage');
+    const nodeEls = new Map(), edgeEls = new Map(), labelEls = new Map();
+    let current = null, activeId = null, playTimer = 0, playing = false, freshChart = false, activeTrace = null, panelTiming = null, projectOpenedAt = 0;
+    const kindText = { start: 'start', finish: 'end', end: 'end', stop: 'stops here', decision: 'decision', step: 'step' };
+    const svgEl = (name, attrs = {}) => { const el = document.createElementNS(SVG, name); for (const k in attrs) el.setAttribute(k, attrs[k]); return el; };
+    const outgoing = id => current.edges.filter(e => e.from === id);
+
+    // Arrows run as straight, L- or U-shaped segments depending on the sides they leave and enter.
+    const route = (a, b, e, lanes) => {
+      const port = (r, s) => s === 't' ? [r.cx, r.t] : s === 'b' ? [r.cx, r.b] : s === 'l' ? [r.l, r.cy] : [r.r, r.cy];
+      const [x1, y1] = port(a, e.fp), [x2, y2] = port(b, e.tp);
+      if (e.fp === 'b' && e.tp === 't') {
+        if (Math.abs(x1 - x2) < 1) return [[x1, y1], [x2, y2]];
+        const m = y2 - Math.min(12, (y2 - y1) / 2);
+        return [[x1, y1], [x1, m], [x2, m], [x2, y2]];
+      }
+      if (e.tp === 't') return [[x1, y1], [x2, y1], [x2, y2]];
+      if (e.fp === 'b' || e.fp === 't') return [[x1, y1], [x1, y2], [x2, y2]];
+      if (e.fp === e.tp) {
+        const x = e.fp === 'l' ? lanes.left - 10 - e.lane * 7 : lanes.right + 10 + e.lane * 7;
+        return [[x1, y1], [x, y1], [x, y2], [x2, y2]];
+      }
+      if (Math.abs(y1 - y2) < 1) return [[x1, y1], [x2, y2]];
+      const m = (x1 + x2) / 2;
+      return [[x1, y1], [m, y1], [m, y2], [x2, y2]];
+    };
+
+    const draw = () => {
+      flowEl.querySelectorAll('.edges, .labels').forEach(el => el.remove());
+      edgeEls.clear(); labelEls.clear();
+      if (!current || panel.hidden || !nodeEls.size) return;
+      const drawTiming = beginMeasure('flow.draw');
+      // offset* ignores transforms, so hover lifts and entry animations never bend the arrows.
+      const box = new Map([...nodeEls].map(([id, el]) => {
+        const l = el.offsetLeft, t = el.offsetTop, w = el.offsetWidth, h = el.offsetHeight;
+        return [id, { l, t, r: l + w, b: t + h, cx: l + w / 2, cy: t + h / 2 }];
+      }));
+      const rects = [...box.values()];
+      const lanes = { left: Math.min(...rects.map(r => r.l)), right: Math.max(...rects.map(r => r.r)) };
+      const vb = `0 0 ${flowEl.clientWidth} ${flowEl.clientHeight}`;
+      const edges = svgEl('svg', { class: 'edges', viewBox: vb, 'aria-hidden': 'true' });
+      const labels = svgEl('svg', { class: 'labels', viewBox: vb, 'aria-hidden': 'true' });
+      const defs = svgEl('defs');
+      [['arrow', 'tip'], ['arrow-hot', 'tip-hot']].forEach(([id, cls]) => {
+        const m = svgEl('marker', { id, viewBox: '0 0 8 8', refX: '8', refY: '4', markerWidth: '8', markerHeight: '8', markerUnits: 'userSpaceOnUse', orient: 'auto' });
+        m.append(svgEl('path', { d: 'M0,0 L8,4 L0,8 z', class: cls }));
+        defs.append(m);
+      });
+      edges.append(defs);
+      current.edges.forEach((e, i) => {
+        const a = box.get(e.from), b = box.get(e.to);
+        if (!a || !b) return;
+        const pts = route(a, b, e, lanes);
+        const path = svgEl('path', { d: pts.map(([x, y], j) => `${j ? 'L' : 'M'} ${x.toFixed(1)} ${y.toFixed(1)}`).join(' '), class: e.alt ? 'alt' : '' });
+        edges.append(path);
+        edgeEls.set(`${e.from}>${e.to}`, path);
+        if (freshChart && !reduced.matches) {
+          const len = path.getTotalLength();
+          path.animate([{ strokeDasharray: `${len}`, strokeDashoffset: len }, { strokeDasharray: `${len}`, strokeDashoffset: 0 }],
+            { duration: 650, delay: 250 + i * 30, easing: 'ease-out', fill: 'backwards' });
+        }
+        if (!e.label) return;
+        const [[x0, y0], [x1, y1]] = pts;
+        const flat = Math.abs(y1 - y0) < 1;
+        let at;
+        if (flat && Math.abs(x1 - x0) < 34 && pts.length > 2) {
+          // Too short for a label (an arrow stepping out to a lane): write it along the vertical run.
+          const y2 = pts[2][1], mid = ((y0 + y2) / 2).toFixed(1), x = x1.toFixed(1);
+          at = { x, y: mid, 'text-anchor': 'middle', dy: '-3', transform: `rotate(${x1 > x0 ? 90 : -90} ${x} ${mid})` };
+        } else if (flat) at = { x: ((x0 + x1) / 2).toFixed(1), y: (y0 - 5).toFixed(1), 'text-anchor': 'middle' };
+        else at = { x: (x0 + 5).toFixed(1), y: (y1 > y0 ? y0 + 12 : y0 - 6).toFixed(1), 'text-anchor': 'start' };
+        const text = svgEl('text', at);
+        text.textContent = e.label;
+        labels.append(text);
+        labelEls.set(`${e.from}>${e.to}`, text);
+      });
+      flowEl.prepend(edges);
+      flowEl.append(labels);
+      freshChart = false;
+      markHot();
+      endMeasure('flow.draw', drawTiming, performance.now() - drawTiming.started > 16 ? 'warn' : 'info');
+      if (panelTiming) { endMeasure('panel.open', panelTiming); panelTiming = null; }
+      checkNodeWidths();
+    };
+    let drawQueued = 0;
+    const queueDraw = () => { if (!drawQueued) drawQueued = requestAnimationFrame(() => { drawQueued = 0; draw(); }); };
+
+    const markHot = () => edgeEls.forEach((path, key) => {
+      const hot = key.startsWith(`${activeId}>`);
+      path.classList.toggle('hot', hot);
+      labelEls.get(key)?.classList.toggle('hot', hot);
+    });
+
+    const select = (id, via = 'click') => {
+      const node = current?.byId.get(id);
+      if (!node) return;
+      activeId = id;
+      nodeEls.forEach((el, key) => { el.classList.toggle('on', key === id); key === id ? el.setAttribute('aria-current', 'step') : el.removeAttribute('aria-current'); });
+      const n = current.nodes.indexOf(node) + 1;
+      const exits = outgoing(id).map(e => `${e.label ? `${e.label} → ` : '→ '}${current.byId.get(e.to).label}`);
+      const box = $('explain');
+      box.innerHTML = '<strong><span></span></strong><p></p><p class="next"></p>';
+      box.querySelector('span').textContent = `${n}. ${node.label}`;
+      if (node.tool) { const t = document.createElement('em'); t.textContent = `${node.tool} used here`; box.querySelector('strong').append(t); }
+      box.querySelector('p').textContent = node.text;
+      box.querySelector('.next').textContent = exits.length ? `Next: ${exits.join(' · ')}` : 'End of this path.';
+      $('progress').style.transform = `scaleX(${n / current.nodes.length})`;
+      markHot();
+      if (via) obs.log('info', 'flow.select', { key: current.key, nodeId: id, via });
+    };
+
+    const trace = (from, to) => {
+      const path = edgeEls.get(`${from}>${to}`);
+      if (!path || reduced.matches) return;
+      activeTrace?.cancel();
+      const len = path.getTotalLength();
+      activeTrace = path.animate([{ strokeDasharray: `${len}`, strokeDashoffset: len }, { strokeDasharray: `${len}`, strokeDashoffset: 0 }], { duration: 600, easing: getComputedStyle(root).getPropertyValue('--ease').trim() });
+    };
+    const setPlayUi = on => {
+      playing = on;
+      $('play-text').textContent = on ? 'Pause' : 'Play';
+      $('play-icon').setAttribute('d', on ? 'M7 4.5h3.5v15H7zM13.5 4.5H17v15h-3.5z' : 'M7 4.5v15l13-7.5z');
+    };
+    const stop = () => { clearTimeout(playTimer); playTimer = 0; activeTrace?.cancel(); activeTrace = null; setPlayUi(false); };
+    const tick = () => {
+      const p = current.path, at = p.indexOf(activeId);
+      if (at >= p.length - 1) { stop(); obs.log('info', 'flow.complete', { key: current.key }); return; }
+      const next = p[at + 1];
+      trace(activeId, next);
+      playTimer = setTimeout(() => { select(next, 'play'); playTimer = setTimeout(tick, 450); }, reduced.matches ? 250 : 650);
+    };
+    const play = () => {
+      const p = current.path, at = p.indexOf(activeId);
+      setPlayUi(true);
+      obs.log('info', 'flow.play', { key: current.key });
+      if (at === -1 || at === p.length - 1) { select(p[0], 'play'); playTimer = setTimeout(tick, 700); } else tick();
+    };
+    const step = (d, via = d > 0 ? 'next' : 'prev') => {
+      stop();
+      const list = current.nodes, at = list.findIndex(n => n.id === activeId);
+      const next = list[Math.max(0, Math.min(list.length - 1, at + d))];
+      select(next.id, via);
+    };
+
+    const renderFlow = () => {
+      nodeEls.clear(); flowEl.replaceChildren(); freshChart = true;
+      current.nodes.forEach((node, i) => {
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = `node ${node.kind}${node.tool ? ' used' : ''}`;
+        el.style.gridColumn = node.col; el.style.gridRow = node.row;
+        el.textContent = node.label;
+        if (node.tool) { const t = document.createElement('small'); t.textContent = node.tool; el.append(t); }
+        const exits = outgoing(node.id).map(e => `${e.label ? `if ${e.label} ` : ''}to ${current.byId.get(e.to).label}`);
+        el.setAttribute('aria-label', `${i + 1}. ${node.label}, ${kindText[node.kind]}${node.tool ? `, ${node.tool} used here` : ''}. ${exits.length ? `Goes ${exits.join('; ')}.` : 'End of path.'}`);
+        el.addEventListener('click', () => { stop(); select(node.id, 'click'); });
+        flowEl.append(el); nodeEls.set(node.id, el);
+        if (!reduced.matches) el.animate([{ opacity: 0, transform: 'scale(.92) translateY(6px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 380, delay: 120 + node.row * 45, easing: 'cubic-bezier(.2,.75,.2,1)', fill: 'backwards' });
+      });
+      select(current.path[0], '');
+      queueDraw();
+    };
+
+    /* ---------------- unfold / fold the card ---------------- */
+    const hang = card.closest('.hang');
+    // FLIP: measure the card, change the layout, then animate from where it was.
+    const flipLayout = change => {
+      const before = hang.getBoundingClientRect();
+      change();
+      const after = hang.getBoundingClientRect();
+      if (reduced.matches) return;
+      const dx = before.left - after.left, dy = before.top - after.top;
+      if (Math.abs(dx) + Math.abs(dy) > 1) hang.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.2,.75,.2,1)' });
+    };
+    const openProject = (i, { scroll = true, fromHash = false, via = 'click' } = {}) => {
+      stop();
+      const was = !panel.hidden;
+      current = PROJECTS[i];
+      panelTiming = beginMeasure('panel.open');
+      projectOpenedAt = performance.now();
+      obs.log('info', 'project.open', { key: current.key, via });
+      skillBtns.forEach((b, j) => b.setAttribute('aria-expanded', String(j === i)));
+      $('p-skill').textContent = `${current.skill} · ${current.tag}`;
+      $('p-title').textContent = current.title;
+      $('p-lead').textContent = current.lead;
+      $('p-used').textContent = current.used;
+      const repo = $('p-repo');
+      repo.hidden = !current.link; if (current.link) repo.href = current.link;
+      $('p-figs').innerHTML = current.figs.map(([v, l]) => `<div class="fig"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+      flipLayout(() => { panel.hidden = false; stage.classList.add('open'); });
+      if (!reduced.matches) panel.animate(
+        was ? [{ opacity: .4, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }]
+            : wide.matches ? [{ clipPath: 'inset(0 100% 0 0 round 30px)', opacity: .3 }, { clipPath: 'inset(0 0 0 0 round 30px)', opacity: 1 }]
+                           : [{ clipPath: 'inset(0 0 100% 0 round 30px)', opacity: .3 }, { clipPath: 'inset(0 0 0 0 round 30px)', opacity: 1 }],
+        { duration: was ? 320 : 700, easing: 'cubic-bezier(.2,.75,.2,1)' });
+      renderFlow();
+      if (!fromHash) try { history.replaceState(null, '', `#${current.key}`); } catch (_) {}
+      updateNav();
+      if (scroll && !wide.matches) setTimeout(() => panel.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' }), 60);
+    };
+    const closeProject = (via = 'button') => {
+      if (panel.hidden) return;
+      stop();
+      const i = PROJECTS.indexOf(current);
+      obs.log('info', 'project.close', { key: current.key, via, secondsOpen: Math.round((performance.now() - projectOpenedAt) / 100) / 10 });
+      skillBtns.forEach(b => b.setAttribute('aria-expanded', 'false'));
+      flipLayout(() => { panel.hidden = true; stage.classList.remove('open'); });
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+      skillBtns[i]?.focus({ preventScroll: true });
+      current = null;
+      updateNav();
+    };
+
+    skillBtns.forEach((b, i) => b.addEventListener('click', () => (b.getAttribute('aria-expanded') === 'true' ? closeProject('toggle') : openProject(i, { via: 'click' }))));
+    $('close').addEventListener('click', () => closeProject('button'));
+    $('prev').addEventListener('click', () => step(-1, 'prev'));
+    $('next').addEventListener('click', () => step(1, 'next'));
+    $('play').addEventListener('click', () => (playing ? stop() : play()));
+    document.addEventListener('keydown', e => {
+      if (!diag.hidden && e.key === 'Escape') return;
+      if (!diag.hidden && diag.contains(e.target)) return;
+      if (panel.hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+      const target = e.target;
+      // Keys pressed inside the header menu belong to the menu, not the flowchart.
+      if (target instanceof Element && target.closest('.menu')) return;
+      const editing = target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea, select'));
+      if (editing && e.key !== 'Escape') return;
+      if (e.key === 'Escape') closeProject('esc');
+      else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+      else if (e.key === ' ' && !(target instanceof HTMLButtonElement)) { e.preventDefault(); playing ? stop() : play(); }
+    });
+
+    /* Render diagnostic details only while the optional drawer is open. */
+    const diag = $('diag'), diagContent = $('diag-content'), diagFilter = $('diag-filter');
+    let diagTimer = 0, diagTab = 'vitals', diagReturnFocus = null, healthWidthChecked = false;
+    const scheduleDiagRender = () => {
+      if (diagTimer || !obs.panelOpen || obs.paused) return;
+      diagTimer = setTimeout(() => { diagTimer = 0; renderDiagnostics(); }, 500);
+    };
+    const browserBrand = () => {
+      if (navigator.userAgentData?.brands?.length) return navigator.userAgentData.brands.map(item => item.brand).join(', ');
+      if (navigator.vendor === 'Apple Computer, Inc.') return 'Safari / Apple';
+      if (navigator.vendor === 'Google Inc.') return 'Chromium browser';
+      return 'Browser brand unavailable';
+    };
+    const environmentRows = () => {
+      let storage = false;
+      // Probe with a throwaway key: writing 'profile-theme' here would pin a visitor who follows the system theme.
+      try { localStorage.setItem('profile-probe', '1'); storage = localStorage.getItem('profile-probe') === '1'; localStorage.removeItem('profile-probe'); }
+      catch (_) { storage = false; }
+      return [
+        ['Viewport', `${innerWidth} × ${innerHeight}px`], ['Device pixel ratio', String(devicePixelRatio || 1)],
+        ['Theme', root.dataset.theme], ['Reduced motion', reduced.matches ? 'On' : 'Off'],
+        ['View Transitions', typeof document.startViewTransition === 'function' ? 'Supported' : 'Not supported'],
+        ['Clipboard API', navigator.clipboard?.writeText ? 'Available' : 'Unavailable'],
+        ['localStorage', storage ? 'Available' : 'Unavailable'], ['Fonts loaded', document.fonts?.status === 'loaded' ? 'Yes' : 'Loading / unavailable'],
+        ['Browser brand', browserBrand()]
+      ];
+    };
+    const renderDiagnostics = () => {
+      if (!obs.panelOpen || diag.hidden) return;
+      if (diagTab === 'vitals') {
+        const labels = { lcp: 'LCP', cls: 'CLS', inp: 'INP-style interaction', fcp: 'FCP', ttfb: 'TTFB' };
+        diagContent.innerHTML = Object.entries(labels).map(([key, label]) => {
+          const metric = obs.vitals[key];
+          const type = { lcp: 'largest-contentful-paint', cls: 'layout-shift', inp: 'event', fcp: 'paint' }[key];
+          const unsupported = type && !observedTypes.includes(type);
+          const value = metric ? `${metric.value}${key === 'cls' ? '' : ' ms'}` : unsupported ? 'Not supported in this browser' : 'Waiting for a supported entry';
+          const rating = metric?.rating || (unsupported ? 'unsupported' : 'pending');
+          return `<div class="diag-row diag-metric"><span><strong>${esc(label)}</strong><br><small>${esc(value)}</small></span><span class="diag-rating ${esc(metric?.rating || '')}">${esc(rating)}</span></div>`;
+        }).join('');
+      } else if (diagTab === 'events') {
+        const level = diagFilter.value;
+        const list = obs.events.filter(entry => level === 'all' || entry.level === level).slice(-50).reverse();
+        const counts = Object.entries(obs.counts).map(([name, count]) => `${name}: ${count}`).join(' · ') || 'No events yet';
+        diagContent.innerHTML = `<p class="diag-row"><strong>Event counts</strong><br>${esc(counts)}</p><ul class="diag-list">${list.map(entry => `<li><span class="diag-level ${esc(entry.level)}">${esc(entry.level)}</span><time>${esc(entry.at.slice(11, 19))}</time> · <strong>${esc(entry.event)}</strong><br><small>${esc(JSON.stringify(entry.data))}</small></li>`).join('') || '<li class="diag-empty">No events match this filter.</li>'}</ul>`;
+      } else if (diagTab === 'errors') {
+        diagContent.innerHTML = `<p class="diag-row"><strong>${obs.errors.length}</strong> recorded errors</p><ul class="diag-list">${obs.errors.slice(-50).reverse().map(entry => `<li><span class="diag-level ${esc(entry.level)}">${esc(entry.level)}</span><strong>${esc(entry.event)}</strong><br>${esc(entry.data.message || entry.data.reason || 'No message')}<br><small>Line ${esc(entry.data.line ?? 'unknown')}</small></li>`).join('') || '<li class="diag-empty">No errors recorded.</li>'}</ul>`;
+      } else {
+        diagContent.innerHTML = environmentRows().map(([label, value]) => `<div class="diag-row"><strong>${esc(label)}</strong><br>${esc(value)}</div>`).join('');
+      }
+      diagContent.setAttribute('aria-labelledby', `diag-tab-${diagTab}`);
+      diagFilter.hidden = diagTab !== 'events';
+    };
+    const openDiagnostics = ({ focus = false } = {}) => {
+      if (diag.hidden) diagReturnFocus = document.activeElement;
+      diag.hidden = false; obs.panelOpen = true; obs.debug = true;
+      renderDiagnostics();
+      if (focus) $('diag-close').focus();
+    };
+    const closeDiagnostics = () => {
+      if (diag.hidden) return;
+      diag.hidden = true; obs.panelOpen = false; obs.debug = location.hash === '#debug';
+      clearTimeout(diagTimer); diagTimer = 0;
+      if (location.hash === '#debug') {
+        const targetHash = current ? `#${current.key}` : '';
+        try { history.replaceState(null, '', `${location.pathname}${location.search}${targetHash}`); } catch (_) {}
+        obs.debug = false;
+      }
+      if (diagReturnFocus instanceof HTMLElement) diagReturnFocus.focus({ preventScroll: true });
+    };
+    document.querySelectorAll('[data-diag-tab]').forEach(tab => tab.addEventListener('click', () => {
+      diagTab = tab.dataset.diagTab;
+      document.querySelectorAll('[data-diag-tab]').forEach(item => {
+        item.setAttribute('aria-selected', String(item === tab)); item.setAttribute('tabindex', item === tab ? '0' : '-1');
+      });
+      renderDiagnostics();
+    }));
+    $('diag-close').addEventListener('click', closeDiagnostics);
+    $('diag-filter').addEventListener('change', renderDiagnostics);
+    $('diag-pause').addEventListener('click', () => {
+      obs.paused = !obs.paused;
+      $('diag-pause').setAttribute('aria-pressed', String(obs.paused));
+      $('diag-pause').textContent = obs.paused ? 'Resume live updates' : 'Pause live updates';
+      renderDiagnostics();
+    });
+    $('diag-clear').addEventListener('click', () => { obs.events.length = 0; obs.errors.length = 0; obs.counts = {}; renderDiagnostics(); });
+    $('diag-copy').addEventListener('click', async () => {
+      const report = JSON.stringify({ createdAt: new Date().toISOString(), sessionId: obs.sessionId, counts: obs.counts, vitals: obs.vitals, errors: obs.errors, events: obs.events, environment: environmentRows() }, null, 2);
+      try {
+        if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable');
+        await navigator.clipboard.writeText(report); toast('Diagnostics report copied');
+      } catch (_) {
+        obs.log('warn', 'clipboard.denied');
+        const field = document.createElement('textarea'); field.className = 'sr'; field.value = report; field.setAttribute('aria-label', 'Diagnostics JSON report');
+        document.body.append(field); field.focus(); field.select(); toast('Report selected. Press Ctrl+C (or ⌘C) to copy');
+        setTimeout(() => field.remove(), 5000);
+      }
+    });
+    document.addEventListener('keydown', e => {
+      if (e.shiftKey && e.key.toLowerCase() === 'd' && !e.altKey && !e.ctrlKey && !e.metaKey) {
+        const target = e.target;
+        if (target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea, select'))) return;
+        e.preventDefault(); diag.hidden ? openDiagnostics({ focus: true }) : closeDiagnostics(); return;
+      }
+      if (diag.hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeDiagnostics(); }
+      if (e.target.closest?.('[role="tablist"]') && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        const tabs = [...document.querySelectorAll('[data-diag-tab]')];
+        const index = tabs.indexOf(e.target); const next = tabs[(index + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+        e.preventDefault(); next.focus(); next.click();
+      }
+    });
+
+    const validateProjects = () => {
+      const issues = [];
+      PROJECTS.forEach(project => {
+        const ids = new Set(), cells = new Set();
+        project.nodes.forEach(node => {
+          if (ids.has(node.id)) issues.push(`${project.key}: duplicate node id "${node.id}"`);
+          ids.add(node.id);
+          const cell = `${node.col}:${node.row}`;
+          if (cells.has(cell)) issues.push(`${project.key}: duplicate grid cell ${cell}`);
+          cells.add(cell);
+        });
+        project.edges.forEach(edge => {
+          if (!ids.has(edge.from)) issues.push(`${project.key}: edge source "${edge.from}" does not exist`);
+          if (!ids.has(edge.to)) issues.push(`${project.key}: edge target "${edge.to}" does not exist`);
+        });
+        project.path.forEach(id => { if (!ids.has(id)) issues.push(`${project.key}: path node "${id}" does not exist`); });
+      });
+      return issues;
+    };
+    const runHealth = () => {
+      const problems = validateProjects();
+      ['card', 'theme', 'skills', 'panel', 'flow', 'explain'].forEach(id => { if (!$(id)) problems.push(`Required element #${id} is missing`); });
+      if (document.querySelectorAll('#skills button.skill').length !== 3) problems.push('Expected exactly 3 skill buttons');
+      if (!['light', 'dark'].includes(root.dataset.theme)) problems.push(`Invalid theme "${root.dataset.theme || 'unset'}"`);
+      if ($('theme')?.getAttribute('aria-checked') !== String(root.dataset.theme === 'dark')) problems.push('Theme switch aria-checked does not match the active theme');
+      obs.log(problems.length ? 'error' : 'info', problems.length ? 'health.fail' : 'health.ok', { problems, nodeWidth: 'checked after first flowchart draw' });
+      if (problems.length && obs.debug) toast(`Health check found ${problems.length} issue${problems.length === 1 ? '' : 's'}`);
+    };
+    const checkNodeWidths = () => {
+      if (healthWidthChecked || !nodeEls.size) return;
+      healthWidthChecked = true;
+      const narrow = [...nodeEls].filter(([, node]) => node.offsetWidth < 60).map(([id]) => id);
+      if (narrow.length) { obs.log('error', 'health.fail', { problems: [`Nodes narrower than 60px: ${narrow.join(', ')}`] }); if (obs.debug) toast('Health check found narrow flowchart nodes'); }
+    };
+    /* ---------------- header and footer ---------------- */
+    const topBar = $('topbar'), menu = $('menu'), menuBtn = $('menu-btn'), projectsBtn = $('projects-btn'), footer = $('contact');
+    const smooth = () => (reduced.matches ? 'auto' : 'smooth');
+    $('year').textContent = String(new Date().getFullYear());
+
+    // The project lists in the menu and the footer come from the same PROJECTS data as the skills.
+    $('menu-projects').innerHTML = PROJECTS.map((p, i) => `
+      <li><button class="menu-item" type="button" data-open="${i}">
+        <span class="ic" aria-hidden="true">${ICONS[p.icon]}</span>
+        <span><strong>${esc(p.title)}</strong><small>${esc(p.skill)} · ${esc(p.tag)}</small></span>
+      </button></li>`).join('');
+    $('foot-projects').innerHTML = PROJECTS.map((p, i) =>
+      `<li><button class="foot-link proj" type="button" data-open="${i}"><span>${esc(p.title)}</span><small>${esc(p.tag)}</small></button></li>`).join('');
+
+    // Frosted bar and a reading-progress line, updated at most once per frame.
+    let scrollQueued = 0;
+    const onScroll = () => {
+      scrollQueued = 0;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      topBar.classList.toggle('scrolled', scrollY > 8);
+      topBar.style.setProperty('--progress', max > 0 ? Math.min(1, scrollY / max).toFixed(4) : '0');
+    };
+    addEventListener('scroll', () => { if (!scrollQueued) scrollQueued = requestAnimationFrame(onScroll); }, { passive: true });
+    onScroll();
+
+    // The nav marks where you are: Contact while the footer is in view, Projects while one is open, otherwise About.
+    let footerInView = false;
+    const updateNav = () => {
+      const active = footerInView ? 'contact' : !panel.hidden ? 'projects' : 'about';
+      document.querySelectorAll('[data-nav]').forEach(el => (el.dataset.nav === active ? el.setAttribute('aria-current', 'true') : el.removeAttribute('aria-current')));
+      document.querySelectorAll('.menu-item').forEach(el => (current && +el.dataset.open === PROJECTS.indexOf(current) ? el.setAttribute('aria-current', 'true') : el.removeAttribute('aria-current')));
+    };
+    if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => { footerInView = entry.isIntersecting; updateNav(); }, { threshold: .35 }).observe(footer);
+
+    let menuOpener = null;
+    const setMenu = (open, opener = menuOpener) => {
+      if (open === !menu.hidden) return;
+      menu.hidden = !open;
+      if (open) menuOpener = opener;
+      [menuBtn, projectsBtn].forEach(b => b.setAttribute('aria-expanded', String(open && b === menuOpener)));
+      menuBtn.setAttribute('aria-label', open && menuOpener === menuBtn ? 'Close menu' : 'Menu');
+      if (!open) return;
+      // From the desktop Projects button only the projects are shown; the phone menu adds About and Contact.
+      menu.classList.toggle('compact', opener === projectsBtn);
+      if (!reduced.matches) menu.animate([{ opacity: 0, translate: '0 -6px' }, { opacity: 1, translate: '0 0' }], { duration: 200, easing: 'cubic-bezier(.2,.75,.2,1)' });
+      [...menu.querySelectorAll('a, button')].find(el => el.offsetParent)?.focus({ preventScroll: true });
+      obs.log('info', 'menu.open', { from: opener === projectsBtn ? 'projects' : 'menu' });
+    };
+    menuBtn.addEventListener('click', () => setMenu(menu.hidden, menuBtn));
+    projectsBtn.addEventListener('click', () => setMenu(menu.hidden, projectsBtn));
+    document.addEventListener('pointerdown', e => {
+      if (!menu.hidden && !menu.contains(e.target) && !menuBtn.contains(e.target) && !projectsBtn.contains(e.target)) setMenu(false);
+    });
+    menu.addEventListener('focusout', e => {
+      if (e.relatedTarget && !menu.contains(e.relatedTarget) && e.relatedTarget !== menuOpener) setMenu(false);
+    });
+    // Capture phase, so Esc closes the menu before it can fold the open project.
+    document.addEventListener('keydown', e => {
+      if (menu.hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); const opener = menuOpener; setMenu(false); opener?.focus(); return; }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        const items = [...menu.querySelectorAll('a, button')].filter(el => el.offsetParent);
+        const at = items.indexOf(document.activeElement);
+        e.preventDefault();
+        items[(at + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus();
+      }
+    }, true);
+
+    // In-page links scroll smoothly without touching the URL hash, which belongs to the open project.
+    const goTo = where => {
+      if (where === 'contact') footer.scrollIntoView({ behavior: smooth(), block: 'start' });
+      else scrollTo({ top: 0, behavior: smooth() });
+      obs.log('info', 'nav.go', { to: where });
+    };
+    const goProject = (i, via) => {
+      openProject(i, { via, scroll: !wide.matches });
+      if (wide.matches) scrollTo({ top: 0, behavior: smooth() });
+      $('p-title').focus({ preventScroll: true });
+    };
+    document.addEventListener('click', e => {
+      const go = e.target.closest?.('[data-go]'), open = e.target.closest?.('[data-open]');
+      if (go) { e.preventDefault(); setMenu(false); goTo(go.dataset.go); }
+      else if (open) { setMenu(false); goProject(+open.dataset.open, open.closest('.foot') ? 'footer' : 'menu'); }
+    });
+    updateNav();
+
+    runHealth();
+
+    // Re-route arrows whenever the chart changes size: resizes, the panel opening, late web fonts.
+    if ('ResizeObserver' in window) { const flowObserver = new ResizeObserver(queueDraw); flowObserver.observe(flowEl); }
+    else addEventListener('resize', queueDraw);
+    document.fonts?.ready.then(queueDraw);
+
+    // A link like #sentinel opens that project.
+    const fromHash = () => {
+      if (location.hash === '#debug') { openDiagnostics(); return; }
+      const i = PROJECTS.findIndex(p => `#${p.key}` === location.hash);
+      if (i !== -1) openProject(i, { scroll: false, fromHash: true, via: 'hash' });
+    };
+    addEventListener('hashchange', fromHash);
+    fromHash();
+  }
+  </script>
+</body>
+</html>
